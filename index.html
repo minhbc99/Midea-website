@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Midea Warehouse</title>
+<title>Midea Energy Việt Nam</title>
 <style>
 :root{--b:#299bd1;--bg:#f1f8fc;--nav:#08334b;--tx:#172033;--mut:#718096;--ln:#e4e9f0;--green:#14945b;--red:#d33b4b;--amber:#b56b05}
 *{box-sizing:border-box}body{margin:0;font:14px Segoe UI,Arial;color:var(--tx);background:var(--bg)}button,input,select,textarea{font:inherit}.side{position:fixed;left:0;top:0;bottom:0;width:235px;background:var(--nav);color:white;padding:22px 14px}.logo{font-size:20px;font-weight:800;padding:5px 12px 27px}.logo i{color:#a9e4ff;font-style:normal}.nav button{width:100%;border:0;background:none;color:#b6c2d3;text-align:left;padding:12px;border-radius:8px;margin:3px 0;cursor:pointer}.nav button.active,.nav button:hover{background:#155775;color:#fff}.main{margin-left:235px;padding:28px;max-width:1600px}.head{display:flex;justify-content:space-between;gap:15px;margin-bottom:22px}.head h1{margin:0;font-size:25px}.mut{color:var(--mut);font-size:12px;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--ln);background:white;padding:10px 14px;border-radius:8px;cursor:pointer}.primary{background:var(--b);border-color:var(--b);color:white}.danger{color:var(--red)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:#fff;border:1px solid var(--ln);border-radius:12px;box-shadow:0 8px 25px #1720330b}.card{padding:18px}.card small{color:var(--mut)}.num{font-size:28px;font-weight:800;margin:6px 0}.panel{padding:19px;margin-top:17px}.panel h2{font-size:16px;margin:0 0 15px}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:17px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.search{flex:1;min-width:230px}input,select,textarea{border:1px solid var(--ln);border-radius:8px;padding:10px;background:white}.table{overflow:auto}table{border-collapse:collapse;width:100%;min-width:850px}th,td{padding:10px;border-bottom:1px solid var(--ln);text-align:left;font-size:13px}th{background:#fafbfd;color:#657286}.numcell{text-align:right;font-weight:700}.green{color:var(--green);font-weight:700}.red{color:var(--red);font-weight:700}.amber{color:var(--amber);font-weight:700}.badge{padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700}.midea{background:#eaf2ff;color:#155bc4}.hiconics{background:#fff0e5;color:#b95c14}.hidden{display:none}.empty{text-align:center;color:var(--mut);padding:32px}.bar{margin:10px 0}.barhead{display:flex;justify-content:space-between}.track{height:8px;background:#edf1f6;border-radius:9px}.track b{display:block;height:8px;background:var(--b);border-radius:9px}.modal{display:none;position:fixed;inset:0;background:#07122277;align-items:center;justify-content:center;padding:20px;z-index:9}.modal.show{display:flex}.box{background:white;border-radius:13px;padding:22px;width:min(620px,100%)}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--mut);font-size:12px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%}.full{grid-column:1/-1}.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.kpis{display:flex;gap:35px}.kpis strong{display:block;font-size:23px;margin-top:4px}
@@ -33,9 +33,15 @@
 @media(max-width:550px){.capacity-donut{width:145px;height:145px}.capacity-donut:before{inset:22px}}
 </style>
 
-</head><body>
+<link rel="stylesheet" href="products/library.css"></head><body>
 
-<aside class="side"><div class="logo"><img src="midea-logo.png" alt="Midea" class="midea-logo"><div class="logo-subtitle">WAREHOUSE MANAGEMENT</div></div><nav class="nav">
+<aside class="side"><div class="logo"><img src="midea-logo.png" alt="Midea" class="midea-logo"><div class="logo-subtitle">MIDEA ENERGY</div></div><nav class="portal" aria-label="Menu chính">
+<a href="#products"><span>◫</span>Sản phẩm</a>
+<a href="#mkt"><span>◈</span>Tài nguyên MKT</a>
+<a href="#warehouse"><span>▦</span>Kho</a>
+<a href="#training"><span>▷</span>Training</a>
+</nav>
+<nav class="nav" aria-label="Kho">
 <button class="active" data-p="dash">▦ &nbsp; Tổng quan</button><button data-p="inv">▤ &nbsp; Tồn kho</button><button data-p="tx">⇅ &nbsp; Nhập / Xuất</button><button data-p="hist">◷ &nbsp; Lịch sử</button><button data-p="report">▥ &nbsp; Báo cáo</button><button data-p="marketing">◆ &nbsp; Vật phẩm Marketing</button><button data-p="po">▣ &nbsp; Hỗ trợ tạo PO</button><button data-p="data">⚙ &nbsp; Dữ liệu</button></nav>
 </aside>
 <main class="main"><header class="head"><div><h1 id="title">Tổng quan kho</h1><div class="mut">Midea & Hiconics · Quản lý nhập — xuất — tồn</div></div><div class="actions"><button class="btn" onclick="exportX()">Xuất Excel</button><button class="btn primary" onclick="openTx()">+ Tạo phiếu</button></div></header>
@@ -85,6 +91,20 @@
 <div class="grid"><div class="panel"><h2>Kế hoạch bổ sung</h2><div id="mkPlans"></div></div><div class="panel"><h2>Lịch sử nhập / xuất</h2><div id="mkHistory"></div></div></div>
 </section>
 
+<section class="page hidden" id="products">
+<div class="solar-cover"><b>MIDEA ENERGY</b><h1>Sản phẩm Solar</h1><div id="solar-total"></div></div>
+<div class="modes"><button class="selected">Tất cả sản phẩm</button><button>Catalogue</button><button>Datasheet</button><button>Manual</button></div>
+<div class="solar-tools">
+<label><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="solar-query" placeholder="Tìm tên sản phẩm, model, công suất…" aria-label="Tìm sản phẩm"></label>
+<select id="solar-brand" aria-label="Thương hiệu"><option value="">Tất cả thương hiệu</option><option>Midea</option><option>Hiconics</option></select>
+<select id="solar-type" aria-label="Nhóm sản phẩm"><option value="">Tất cả nhóm</option></select>
+</div>
+<div id="solar-grid" aria-live="polite"></div>
+<p class="solar-source">Ảnh minh họa và tài liệu quốc tế từ <a href="https://www.hiconics-global.com/download.html" target="_blank" rel="noopener">Hiconics ↗</a>. Kiểm tra đúng model và thị trường trước khi sử dụng.</p>
+<dialog id="solar-detail" aria-labelledby="solar-name"><form method="dialog"><button aria-label="Đóng">×</button></form><div id="solar-body"></div></dialog>
+</section>
+<section id="mkt" class="page hidden resources"><div class="solar-cover"><b>MIDEA ENERGY</b><h1>Tài nguyên MKT</h1>Hình ảnh, video và ấn phẩm Hiconics</div></section>
+<section id="training" class="page hidden resources"><div class="solar-cover"><b>MIDEA ENERGY</b><h1>Training</h1>Tài liệu đào tạo và video lắp đặt Hiconics</div></section>
 <section id="po" class="page hidden">
   <div class="panel">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
@@ -586,7 +606,7 @@ function exportX(){
  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(inboundOrders.flatMap(o=>o.lines.map(l=>({PO:o.code,NgayTao:o.date,NhaCungCap:o.supplier,DuKien:o.eta,NgayNhan:o.receivedDate,TrangThai:o.status==='pending'?'Chờ về hàng':'Đã về hàng',Model:l.model,SoLuong:l.qty,DonGia:l.price})))),'Đơn nhập kho');
  XLSX.writeFile(wb,'Midea_Warehouse_Thong_Ke_Model_'+keys[0]+'_den_'+keys[keys.length-1]+'.xlsx');
 }
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));E(b.dataset.p).classList.remove('hidden');E('title').textContent={dash:'Tổng quan kho',inv:'Tồn kho',tx:'Nhập / Xuất',hist:'Lịch sử',report:'Báo cáo',marketing:'Vật phẩm Marketing',po:'Hỗ trợ tạo PO',data:'Dữ liệu'}[b.dataset.p]});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));E(b.dataset.p).classList.remove('hidden');E('title').textContent={dash:'Tổng quan kho',inv:'Tồn kho',tx:'Nhập / Xuất',hist:'Lịch sử',report:'Báo cáo',marketing:'Vật phẩm Marketing',products:'Sản phẩm',po:'Hỗ trợ tạo PO',data:'Dữ liệu'}[b.dataset.p]});
 ['search','bf','tf','sf','invStatus'].forEach(id=>E(id).addEventListener(id==='search'?'input':'change',renderInv));
 E('file').onchange=e=>{if(!requireWarehousePass())return;let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=z=>{let w=XLSX.read(z.target.result,{type:'array'}),a=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{defval:''}),m=a.map(x=>({model:x.Model||x.model||'',brand:x.Brand||x.brand||'',type:x['Product type']||'',grid:x['Grid type']||'',capacity:x.Capacity||'',battery:x['Battery type']||'',ip:x.IP||'',opening:+(x.Inventory||x['Tồn đầu']||0)})).filter(x=>x.model);if(m.length){P=m;save();render();alert('Đã nhập '+m.length+' sản phẩm')}};r.readAsArrayBuffer(f)};
 E('mkForm').addEventListener('submit',e=>{e.preventDefault();if(!requireWarehousePass())return;let i=+E('mkProduct').value,x=MK[i],type=E('mkType').value,qty=Math.max(1,+E('mkQty').value||1);if(type==='OUT'&&qty>x.stock){alert('Không đủ tồn kho. Hiện còn '+x.stock);return}x.stock+=type==='IN'?qty:-qty;MKT.push({name:x.name,type,qty,date:E('mkDate').value,user:E('mkUser').value,purpose:E('mkPurpose').value});saveMK();closeMK();renderMK()});
@@ -596,4 +616,4 @@ if(E('poExport'))E('poExport').addEventListener('click',exportPO);
 poSetDate();renderPO();
 
 render();
-</script></body></html>
+</script><script src="products/library.js"></script></body></html>

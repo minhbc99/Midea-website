@@ -1,0 +1,58 @@
+.side{overflow-y:auto}
+body:has(#products:not(.hidden)) .head{display:none}
+#products{color:#10354e}
+.solar-cover{background:linear-gradient(95deg,#062c46 0%,#062c46ec 26%,transparent 75%),url(home.webp) right 63%/78% auto no-repeat,#062c46;border-radius:16px;padding:38px 34px;color:white}
+.solar-cover b{font-size:11px;letter-spacing:2px;color:#97e5ff}
+.solar-cover h1{font-size:clamp(25px,3vw,40px);margin:10px 0;letter-spacing:-1px}
+#solar-total{color:#e0f4ff}
+.solar-tools,.solar-tools label,#products footer,#products article>div,.solar-row{display:flex;align-items:center;gap:12px}
+.solar-tools{margin:22px 0}
+.solar-tools label{background:white;border:1px solid #d8e6ef;border-radius:9px;padding:0 14px;color:#547789;flex:1;min-width:0}
+.solar-tools input{border:none;width:100%;min-width:0;padding-left:0}
+.solar-tools select,.solar-tools label{height:44px;color:#21465b}
+#solar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#products article{background:white;border-radius:14px;overflow:hidden;border:1px solid #dce9f1;padding:12px;display:flex;flex-direction:column}
+#products article>div{background:linear-gradient(120deg,#f3f8fc,#e3f1f9);height:165px;justify-content:center;border-radius:9px;position:relative}
+#products article img{height:74%;max-width:80%;object-fit:contain;filter:drop-shadow(3px 8px 6px #143c5024)}
+#products small{position:absolute;left:10px;top:10px;color:#226182;background:#fff;padding:4px 8px;border-radius:6px;font-weight:600}
+#products h2{font-size:19px;margin:16px 7px 5px}
+#products article p{margin:0 7px 17px;color:#537084;line-height:1.5}
+#products footer{margin:auto 6px 2px;justify-content:space-between;border-top:1px solid #e5eff4;padding-top:12px;flex-wrap:wrap}
+#products button,#products a{font-size:14px;font-family:inherit;font-weight:600;color:#0078af;cursor:pointer;text-decoration:none;background:none;border:none;padding:5px 0}
+#products a:hover,#products button:hover{text-decoration:underline}
+#products footer button:first-child,#products #solar-reset{background:#067fae;color:white;border-radius:7px;padding:10px 13px}
+#products dialog{width:min(610px,94vw);max-height:85dvh;border:0;border-radius:16px;color:inherit;padding:0 24px 22px}
+#products dialog::backdrop{background:#06293e88}
+#products dialog form{position:sticky;top:0;background:white;text-align:right;z-index:1}
+#products dialog button{font-size:26px;padding:4px 10px}
+#products h2#solar-name{margin:0 0 14px;font-size:23px}
+.solar-row{justify-content:space-between;flex-wrap:wrap;border-top:1px solid #dfebf2;padding:13px 0;overflow-wrap:anywhere}
+.solar-row span,.solar-source{font-size:13px;color:#567287}
+.solar-source{line-height:1.6;margin-top:18px}
+#solar-empty{grid-column:1/-1;text-align:center;padding:34px}
+@media(max-width:1140px){#solar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.solar-tools{flex-wrap:wrap}.solar-tools label{flex-basis:100%}.solar-tools select{flex:1;min-width:0}}
+@media(max-width:850px){.nav button::first-letter{font-size:18px}.side{padding:14px 6px}.nav button{padding:10px 0}.logo-subtitle{display:none}}
+@media(max-width:670px){#solar-grid{grid-template-columns:1fr}.solar-cover{padding:24px 15px;background-size:cover;background-position:center}.solar-tools{gap:7px}.solar-tools select{font-size:12px;padding:5px}.solar-tools input{font-size:13px}.main:has(#products:not(.hidden)){padding:12px}#products article>div{height:145px}}
+.portal{display:grid;gap:6px}
+.portal a{display:flex;gap:13px;align-items:center;color:#d1e4ed;text-decoration:none;font-weight:600;padding:13px;border-radius:9px}
+.portal span{font-size:20px;line-height:1}
+.portal a:hover,.portal a[aria-current]{background:#155775;color:white;box-shadow:inset 3px 0 #37b5e8}
+.nav{margin-top:18px;padding-top:10px;border-top:1px solid #ffffff35}
+body.portal-ready:not(.warehouse) .nav,body.portal-ready:not(.warehouse) .head{display:none}
+.modes{display:flex;gap:22px;border-bottom:1px solid #cfdee9;flex-wrap:wrap;margin-top:16px}
+#products .modes button,.resources .modes button{border:0;background:none;cursor:pointer;padding:12px 0;color:#536c80;font-weight:600}
+#products .modes button.selected,.resources .modes button.selected{color:#007cae;box-shadow:0 3px #0d95c9}
+.resource-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:14px;margin-top:20px}
+.resource-list a{display:flex;align-items:center;gap:18px;text-decoration:none;color:#163f56;background:white;border:1px solid #dce8f1;border-radius:12px;padding:18px;line-height:1.55}
+.resource-list a:hover{border-color:#078bc3}
+.resource-list img{width:76px;height:84px;object-fit:contain}
+.resource-list small{display:block;color:#087eaa;margin-top:6px}
+@media(max-width:850px){
+.side{position:static;width:100%;padding:10px}.main{margin:0;padding:12px}.logo{padding:0 0 8px}.midea-logo{width:70px;margin:auto}
+.portal{grid-template-columns:repeat(4,1fr);gap:2px}.portal a{flex-direction:column;text-align:center;font-size:12px;gap:5px;padding:7px 1px}
+.nav{margin:5px 0 0;display:flex;overflow:auto;padding:0}.nav button{white-space:nowrap;font-size:13px;padding:9px}.nav button::first-letter{font-size:13px}
+.modes{gap:12px}.modes button,#products .modes button{font-size:12px}
+}
+#solar-grid.resource-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+#products .resource-list a{padding:18px;background:white;color:#15374e}
+#products .resource-list small{position:static;padding:0;color:#007da8}
