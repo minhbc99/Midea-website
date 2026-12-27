@@ -1,6 +1,7 @@
 (()=>{
 const $=s=>document.querySelector(s), el=id=>$('#p-'+id), q=el('query'),brand=el('brand'),grid=el('grid'),modal=el('modal');
 const icons={
+ sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
  cube:'M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5',
  folder:'M3 6q0-2 2-2h5l2 3h7q2 0 2 2v9q0 2-2 2H5q-2 0-2-2ZM3 10h18',
  kho:'M2 21V8l10-5 10 5v13H2ZM6 21V11h12v10M6 15h12M6 18h12',
@@ -13,7 +14,7 @@ const icons={
  play:'M5 3v18l15-9Z', arrow:'M5 12h14m-6-6 6 6-6 6',battery:'M2 6h17v12H2ZM22 10v4M7 12h7m-3-3v6'};
 const svg=k=>'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
 const nav=[...document.querySelectorAll('.portal a')];
-nav.forEach((a,i)=>a.firstElementChild.innerHTML=svg(['cube','folder','kho','lesson'][i]));
+nav.forEach((a,i)=>a.firstElementChild.innerHTML=svg(['cube','folder','kho','lesson','sun'][i]));
 $('.p-search i').innerHTML=svg('search');
 const modes={products:['Sản phẩm','Catalogue','Datasheet','Manual'],mkt:['Hình ảnh','Video','Ấn phẩm'],training:['Bài giảng','Video lắp đặt','Hướng dẫn']};
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
@@ -42,7 +43,7 @@ function details(g){
  modal.showModal();modal.scrollTop=0;
 }
 function render(){
- if(!data||page==='warehouse')return;
+ if(!data||page==='warehouse'||page==='solar'||mode===-1)return;
  const isP=page==='products',isM=page==='mkt',all=isP&&!mode,kind=modes[page][mode],hasGroup=isP||(isM&&!mode);
  brand.hidden=!all;
  const chips=el('groups');chips.hidden=!hasGroup;
@@ -75,26 +76,47 @@ function render(){
  el('count').textContent=cards.length+(all?' nhóm sản phẩm':' tài liệu');
  grid.innerHTML=cards.join('')||'<div class="p-empty">Không có kết quả phù hợp. <button id="p-clear">Xóa bộ lọc</button></div>';
 }
+async function loadSection(id, name){
+ const root=document.getElementById(id);
+ if(root.dataset.started)return;
+ root.dataset.started='1';root.textContent='Đang tải…';
+ try{
+  const style=document.createElement('link');
+  style.rel='stylesheet';style.href='products/'+name+'.css?v=28d';document.head.append(style);
+  const module=await import('./'+name+'.js?v=28d');
+  root.replaceChildren();
+  module.mount(root,{getData:()=>data,models:()=>P,openProfile:g=>{if(g)details(g)}});
+ }catch(err){
+  console.error(err);delete root.dataset.started;
+  root.innerHTML='<p>Chưa tải được nội dung. <button>Thử lại</button></p>';
+  root.querySelector('button').onclick=()=>loadSection(id,name);
+ }
+}
 function header(){
- const titles={products:['Thư viện sản phẩm','Hiconics Solar','Hồ sơ kỹ thuật và tài liệu theo dòng sản phẩm'],mkt:['Tài nguyên MKT','Hiconics Media','Ảnh gốc, video và ấn phẩm truyền thông'],training:['Training','Đào tạo kỹ thuật','Bài giảng và hướng dẫn lắp đặt Hiconics']};
+ const titles={products:['Thư viện sản phẩm','Hiconics Solar','Hồ sơ kỹ thuật và tài liệu theo dòng sản phẩm'],mkt:['Tài nguyên MKT','Hiconics Media','Ảnh gốc, video và ấn phẩm truyền thông'],training:['Học điện mặt trời','Đào tạo kỹ thuật','Bài giảng và hướng dẫn lắp đặt Hiconics']};
  const [title,hero,caption]=titles[page];
  el('title').textContent=title;el('hero').textContent=hero;el('caption').textContent=caption;
  el('cta').href=$('.driveSrc').href;
  el('cta').hidden=page==='products'&&!mode&&brand.value==='Midea';
  if(el('cta').hidden)el('hero').textContent='Midea Solar';
  const keys={products:['cube','book','sheet','file'],mkt:['image','play','book'],training:['lesson','play','file']};
- el('tabs').innerHTML=modes[page].map((s,i)=>'<button data-mode="'+i+'" aria-pressed="'+(mode===i)+'"><i>'+svg(keys[page][i])+'</i>'+s+'</button>').join('');
+ const learning=page==='training'&&mode===-1;
+ $('#learn-root').hidden=!learning;
+ for(const node of [$('.p-search'),$('.p-cover'),$('.p-controls'),el('count'),grid])node.hidden=learning;
+ if(learning)loadSection('learn-root','learn');
+ el('tabs').innerHTML=(page==='training'?'<button data-mode="-1" aria-pressed="'+learning+'"><i>'+svg('book')+'</i>Cơ bản</button>':'')+modes[page].map((s,i)=>'<button data-mode="'+i+'" aria-pressed="'+(mode===i)+'"><i>'+svg(keys[page][i])+'</i>'+s+'</button>').join('');
  render();
 }
 function route(){
  const next=location.hash.slice(1);
- page=['products','mkt','training','warehouse'].includes(next)?next:'products';
+ page=['products','mkt','training','warehouse','solar'].includes(next)?next:'products';
  const kho=page==='warehouse';
  document.body.classList.toggle('warehouse',kho);
  for(const a of nav)if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  modal.close();
  if(kho){window.ensureWarehouse();$('.nav button.active').click()}
- else{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='products'));mode=0;q.value=filter='';brand.selectedIndex=0;header()}
+ else if(page==='solar'){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='solar'));loadSection('solar','calculator')}
+ else{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='products'));mode=page==='training'?-1:0;q.value=filter='';brand.selectedIndex=0;header()}
  window.scrollTo(0,0);
 }
 async function sync(){
@@ -107,7 +129,7 @@ async function sync(){
  const next=JSON.parse(text);
  if(!next.groups?.length||next.groups.some(g=>!Number.isInteger(g.id))||
  [...Object.values(next.files).map(f=>f[1]),...next.videos,...next.groups.flatMap(g=>g.images)].some(id=>!/^[a-zA-Z0-9_-]+$/.test(id)))throw Error();
- data=next;raw=text;render();
+ data=next;raw=text;document.getElementById('solar').dispatchEvent(new Event('solar-data'));render();
  }catch{if(!data)grid.innerHTML='<div class="p-empty">Chưa tải được hồ sơ. <button id="p-retry">Thử lại</button></div>'}
  finally{busy=false}
 }

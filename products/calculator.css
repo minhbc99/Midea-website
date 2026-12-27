@@ -1,0 +1,44 @@
+#solar{max-width:1320px;margin:auto;--line:#d7e9e6;--ink:#073d39}
+#solar h1{margin:1px 0;font-size:30px;letter-spacing:-1px}
+#solar h2{font-size:18px;margin:0;letter-spacing:-.4px}
+#solar p{font-size:13px;color:#47635f;line-height:1.55;margin:8px 0}
+#solar small{letter-spacing:1.6px;font-weight:700;font-size:11px}
+.sc-top,.sc-layout,#sc-ask,#sc-tips{display:flex;gap:14px}
+.sc-top{align-items:center;justify-content:space-between;margin-bottom:18px}
+.sc-layout{align-items:start;gap:20px}
+.sc-box,.sc-banner{padding:22px;border:1px solid #ffffffd6;border-radius:22px;background:#ffffffed;box-shadow:0 6px 25px #035a5210}
+#sc-input{width:43%;max-width:520px}
+.sc-right{flex:1;min-width:0}
+.sc-right>*+*,#sc-result .sc-box{margin-top:14px}
+.sc-banner{background:radial-gradient(ellipse at 105% 30%,#199e86,transparent 64%),linear-gradient(130deg,#073a39,#035752);color:white;border:0}
+.sc-banner strong{font-size:36px;display:block;line-height:1.35;letter-spacing:-1.2px}
+.sc-banner small{color:#b1f5df}
+.sc-fields,.sc-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 22px}
+#solar label{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:12px;color:#3b5955;font-weight:600}
+#solar input,#solar select{padding:11px 10px;font-size:15px;background:#f6faf9;width:100%;min-width:0;height:45px;color:var(--ink);border-radius:12px;border:1px solid var(--line);font-weight:500}
+#solar input:invalid{border-color:#c56b43}
+#solar button{border:0;border-radius:14px;background:white;color:#075d56;padding:11px 16px;font-weight:600;cursor:pointer}
+#solar button:hover{background:#dcf4ec}
+#solar summary{cursor:pointer;font-weight:650;line-height:1.6}
+#sc-input details{border-top:1px solid var(--line);padding:13px 0 6px}
+.sc-kpis{margin-top:0;gap:16px}
+#solar .sc-kpis small{display:block;color:#506963;letter-spacing:0;font-size:12px;font-weight:500}
+.sc-kpis b{font-size:19px;color:var(--ink)}
+.sc-choice{margin:9px 0;padding:12px 14px;background:#e9f6f2;border-radius:14px;overflow-wrap:anywhere}
+#solar a{color:#006e65;font-weight:600}
+#solar .sc-warn{color:#944007;background:#fff1dd;padding:10px;border-radius:12px}
+#sc-log{display:flex;flex-direction:column;gap:9px;max-height:290px;overflow:auto;scrollbar-width:thin;margin-top:12px}
+#sc-log div{padding:12px 15px;max-width:93%;border-radius:17px;white-space:pre-line;overflow-wrap:anywhere}
+.sc-bot{background:#eaf5f2;align-self:flex-start}.sc-user{background:#05685f;color:white;align-self:flex-end}
+#sc-tips{flex-wrap:wrap;gap:6px;margin:12px 0}
+#solar #sc-tips button{background:#fff;border:1px solid #c5e4de;font-size:12px;padding:9px 11px}
+#solar #sc-ask button{color:white;background:#00695f}
+#sc-ask{gap:8px}
+#sc-ask input{flex:1}
+@media(max-width:1260px){#sc-input{width:47%}.sc-box{padding:16px}.sc-layout{gap:12px}.sc-fields{gap:9px}}
+@media(max-width:1050px){.sc-layout{display:block}#sc-input{width:100%;max-width:none;margin-bottom:14px}#solar input,#solar select{font-size:16px}.sc-top h1{font-size:26px}.sc-kpis b{font-size:16px}}
+@media(max-width:410px){.sc-fields{grid-template-columns:1fr 1fr}#solar select{padding:8px 4px;font-size:14px}#solar label{font-size:11px}.sc-box{padding:14px}#sc-input select{width:100%}.sc-fields label:has(select[name=storage]),.sc-fields label:has(select[name=brand]){grid-column:1/-1}}
+.sc-actions{display:flex;gap:8px}#solar #sc-jump{background:#046e63;color:white}
+#sc-option:not(:has([hidden])){margin-bottom:14px}
+#sc-assumptions[open] summary{margin-bottom:12px}
+@media(max-width:620px){.sc-actions{flex-direction:column;gap:4px}#solar .sc-actions button{font-size:12px;padding:8px 13px}}

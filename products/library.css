@@ -100,3 +100,6 @@ body:not(.warehouse) .nav,body:not(.warehouse) .head{display:none}
  .p-controls{gap:6px;margin:10px 0}.p-search input{padding:10px 0}
  .p-card .p-img small{max-width:95%}
 }
+
+@media(max-width:960px){.portal{grid-template-columns:1fr 1.2fr .7fr .9fr 1fr}.portal a{min-width:0;line-height:1.3;font-size:clamp(10px,2.75vw,12px);justify-content:flex-start}}
+@media(max-width:700px){#products #p-tabs button{min-width:0;line-height:1.2;font-size:clamp(10px,2.9vw,13px)}}
