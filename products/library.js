@@ -82,8 +82,8 @@ async function loadSection(id, name){
  root.dataset.started='1';root.textContent='Đang tải…';
  try{
   const style=document.createElement('link');
-  style.rel='stylesheet';style.href='products/'+name+'.css?v=28d';document.head.append(style);
-  const module=await import('./'+name+'.js?v=28d');
+  style.rel='stylesheet';style.href='products/'+name+'.css?v=29f';document.head.append(style);
+  const module=await import('./'+name+'.js?v=29f');
   root.replaceChildren();
   module.mount(root,{getData:()=>data,models:()=>P,openProfile:g=>{if(g)details(g)}});
  }catch(err){
@@ -115,7 +115,7 @@ function route(){
  for(const a of nav)if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  modal.close();
  if(kho){window.ensureWarehouse();$('.nav button.active').click()}
- else if(page==='solar'){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='solar'));loadSection('solar','calculator')}
+ else if(page==='solar'){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='solar'));loadSection('solar','quick')}
  else{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='products'));mode=page==='training'?-1:0;q.value=filter='';brand.selectedIndex=0;header()}
  window.scrollTo(0,0);
 }
