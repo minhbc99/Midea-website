@@ -1,0 +1,949 @@
+{
+ "groups": [
+  {
+   "id": 18,
+   "name": "PowerX1 SE",
+   "info": "3–6 kW · 1 pha · LV",
+   "group": "Inverter",
+   "models": [
+    "MH-HYIV3.0-SL-EU",
+    "MH-HYIV3.6-SL-EU",
+    "MH-HYIV4.0-SL-EU",
+    "MH-HYIV4.6-SL-EU",
+    "MH-HYIV5.0-SL-EU",
+    "MH-HYIV6.0-SL-EU"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerX1 · Standalone ESS",
+     34
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 9",
+     34
+    ]
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "3 / 3,6 / 4 / 4,6 / 5 / 6 kW"
+    ],
+    [
+     "Kết nối lưới",
+     "1 pha"
+    ],
+    [
+     "Điện áp pin",
+     "40–60 V"
+    ],
+    [
+     "Dải MPPT",
+     "125–425 V"
+    ],
+    [
+     "Số MPPT",
+     "2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "images": [
+    "19sCNsFPdwug6foUIehjOCWRNf32SDmwJ",
+    "1WmNZTnFkMN2s1iURWc2VqTXlT-1j_b9w",
+    "1QQS6T9oqNrLJRiEv5fVFcBQs_iqonFg8"
+   ]
+  },
+  {
+   "id": 1,
+   "name": "PowerInfi S",
+   "info": "3–8 & 10–12 kW · 1 pha",
+   "group": "All-in-One",
+   "models": [
+    "MH-HYIV3.0-SHE",
+    "MH-HYIV3.68-SHE",
+    "MH-HYIV3.8-SHE",
+    "MH-HYIV4.0-SHE",
+    "MH-HYIV4.6-SHE",
+    "MH-HYIV5.0-SHE",
+    "MH-HYIV6.0-SHE",
+    "MH-HYIV8.0-SHE",
+    "MH-HYIV10.0-SHE",
+    "MH-HYIV12.0-SHE"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerInfi · All-in-One",
+     33
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 6–7",
+     33
+    ],
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     3
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     2
+    ]
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "3 / 3,68 / 3,8 / 4 / 4,6 / 5 / 6 / 8 / 10 / 12 kW"
+    ],
+    [
+     "Kết nối lưới",
+     "1 pha"
+    ],
+    [
+     "Điện áp pin",
+     "320–480 V"
+    ],
+    [
+     "MPPT bản 3–8 kW",
+     "80–500 V"
+    ],
+    [
+     "MPPT bản 10–12 kW",
+     "80–550 V"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "images": [
+    "1UQzK7VV1OpcA-KUyZ2dAgI3vfGcj7y_C",
+    "1V8cTIqkqsJ18P567Ew0ngecdaiLQyVX3"
+   ]
+  },
+  {
+   "id": 22,
+   "name": "PowerPack GE",
+   "info": "16 kWh · LV · IP20",
+   "group": "Pin lưu trữ",
+   "models": [
+    "MH-BAT16.0-LINT"
+   ],
+   "docs": [
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     28
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     29
+    ]
+   ],
+   "specs": [
+    [
+     "Dung lượng định mức",
+     "16,1 kWh"
+    ],
+    [
+     "Công nghệ pin",
+     "LFP"
+    ],
+    [
+     "Kiểu lắp",
+     "Trong nhà"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP20"
+    ]
+   ],
+   "images": [
+    "1MwckM_euyp7do34bIlWHeZSBH109FI69",
+    "1shefkF5ILIS27oDGy7JmVZc5qfdJb3LS",
+    "1BflsdtzidN8VNJ6SDKMNXSHc9CnWUnub"
+   ]
+  },
+  {
+   "id": 13,
+   "name": "PowerX1 SE",
+   "info": "8–12 kW · 1 pha · LV",
+   "group": "Inverter",
+   "models": [
+    "MH-HYIV8.0-SL",
+    "MH-HYIV10.0-SL",
+    "MH-HYIV12.0-SL"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerX1 · Standalone ESS",
+     34
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 9",
+     34
+    ]
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "8 / 10 / 12 kW"
+    ],
+    [
+     "Kết nối lưới",
+     "1 pha"
+    ],
+    [
+     "Điện áp pin",
+     "40–60 V"
+    ],
+    [
+     "Dải MPPT",
+     "125–550 V"
+    ],
+    [
+     "Số MPPT",
+     "3 (8 kW) hoặc 4 (10 và 12 kW)"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "images": [
+    "1mU6NRLkxswRjiU06VdDYRJvkdaUH0N0C",
+    "1mwE4sNGUYNzGFLzIHonIr6I8JXf6nEZU",
+    "1VgnHRbOSbTeqseTwvdLvSFeBGzsY6Pot",
+    "1GIIq-EELdKyx4faMmkRXska3tYGW7xS2"
+   ]
+  },
+  {
+   "id": 17,
+   "name": "PowerX1 SE",
+   "info": "8–14 kW · 3 pha · LV",
+   "group": "Inverter",
+   "models": [
+    "M-HYIV8.0-TL",
+    "M-HYIV10.0-TL",
+    "M-HYIV12.0-TL",
+    "M-HYIV14.0-TL"
+   ],
+   "docs": [
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     20
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     21
+    ]
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "8 / 10 / 12 / 14 kW"
+    ],
+    [
+     "Kết nối lưới",
+     "3 pha"
+    ],
+    [
+     "Pin tương thích",
+     "Điện áp thấp (LV)"
+    ],
+    [
+     "Dải MPPT",
+     "200–700 V"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP65"
+    ]
+   ],
+   "images": [
+    "1-rZe3DskujVWoi_NRBvrY5dE2WDGXhsj",
+    "1-qwVWCjsINosbCy6JWhEKnXV64yTAA9R",
+    "1u9ZsdbZ-egGw0n0_ssiWJ2Cdk3dZ4Q53"
+   ]
+  },
+  {
+   "id": 16,
+   "name": "PowerX1 PRO",
+   "info": "15–30 kW · 3 pha · HV",
+   "group": "Inverter",
+   "models": [
+    "MH-HYIV15.0-TH-S4",
+    "MH-HYIV20.0-TH",
+    "MH-HYIV25.0-TH",
+    "MH-HYIV29.9-TH",
+    "MH-HYIV30.0-TH"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerX1 · Standalone ESS",
+     34
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 12",
+     34
+    ],
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     18
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     19
+    ]
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "15 / 20 / 25 / 29,9 / 30 kW"
+    ],
+    [
+     "Kết nối lưới",
+     "3 pha"
+    ],
+    [
+     "Điện áp pin",
+     "160–750 V"
+    ],
+    [
+     "Dải MPPT",
+     "160–850 V"
+    ],
+    [
+     "Hiệu suất tối đa",
+     "97,8%"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "images": [
+    "14uHT37l8XA5v44n7-Yxv1DjX_ucquBt-",
+    "1XhHiaP-nJKx_lG8RMf_9__UAAVjcZvnu",
+    "1_YNwL2Kq7MW1DJbJKvKb9v_fvOg8pS7e"
+   ]
+  },
+  {
+   "id": 23,
+   "name": "PowerPack GP",
+   "info": "16 kWh · LV · IP66",
+   "group": "Pin lưu trữ",
+   "models": [
+    "MH-BAT16.0-LINT-Pro"
+   ],
+   "docs": [
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     30
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     31
+    ]
+   ],
+   "specs": [
+    [
+     "Dung lượng định mức",
+     "16,1 kWh"
+    ],
+    [
+     "Công nghệ pin",
+     "LFP"
+    ],
+    [
+     "Kiểu lắp",
+     "Ngoài trời"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "images": [
+    "1KeOdaey8OHUnRJSxwhNQ35u0bz0mhubB",
+    "1AHWrGLyJXNQIWefbMciGBUzEGxQMJh4d",
+    "1lgmDmWKcsJej4pAkqDzTQx6UPpyhePJv"
+   ]
+  },
+  {
+   "id": 19,
+   "name": "PowerPack RE",
+   "info": "5 kWh · Dạng rack · LV",
+   "group": "Pin lưu trữ",
+   "models": [
+    "MH-BAT5.0-LRA"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerX1 · Standalone ESS",
+     34
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 10",
+     34
+    ]
+   ],
+   "specs": [
+    [
+     "Dung lượng định mức",
+     "5,1 kWh/mô-đun"
+    ],
+    [
+     "Công nghệ pin",
+     "LFP"
+    ],
+    [
+     "Điện áp định mức",
+     "51,2 V"
+    ],
+    [
+     "Ghép song song",
+     "Tối đa 4 mô-đun"
+    ],
+    [
+     "Giao tiếp",
+     "CAN"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP20"
+    ]
+   ],
+   "images": [
+    "1OH3r1bzEbA8UDP9O2GCgAis9y9EfUuQd",
+    "11Os3FNSRdK0sPu0g2qows6FkFc0gH89l",
+    "1G0HNUBx9lII1xtE-PvSCKnBvBMBSLMer"
+   ]
+  },
+  {
+   "id": 5,
+   "name": "PowerInfi T",
+   "info": "5–15 kW · 3 pha",
+   "group": "All-in-One",
+   "models": [
+    "MH-HYIV5.0-THE",
+    "MH-HYIV6.0-THE",
+    "MH-HYIV8.0-THE",
+    "MH-HYIV10.0-THE",
+    "MH-HYIV12.0-THE",
+    "MH-HYIV15.0-THE"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerInfi · All-in-One",
+     33
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 7",
+     33
+    ],
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     4
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     5
+    ]
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "5 / 6 / 8 / 10 / 12 / 15 kW"
+    ],
+    [
+     "Kết nối lưới",
+     "3 pha"
+    ],
+    [
+     "Điện áp pin",
+     "320–495 V"
+    ],
+    [
+     "Dải MPPT",
+     "180–850 V"
+    ],
+    [
+     "Hiệu suất tối đa",
+     "97,5%"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "images": [
+    "179LZDd3UbsDiX6QY1AZBY5mi9RdbxGzp"
+   ]
+  },
+  {
+   "id": 9,
+   "name": "PowerInfi DC",
+   "info": "5 kWh · Xếp chồng · HV",
+   "group": "Pin lưu trữ",
+   "models": [
+    "MH-BAT5.0-HPE-G"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerInfi · All-in-One",
+     33
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 8",
+     33
+    ],
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     7
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     6
+    ]
+   ],
+   "specs": [
+    [
+     "Dung lượng định mức",
+     "5,12 kWh/mô-đun"
+    ],
+    [
+     "Dung lượng khả dụng",
+     "5 kWh/mô-đun"
+    ],
+    [
+     "Công suất sạc/xả liên tục",
+     "2,5 kW/mô-đun"
+    ],
+    [
+     "Kiểu lắp",
+     "Đặt sàn hoặc treo tường"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "images": [
+    "1rVCsucIF7N-rTA14lsMz0-3BcGjqsOyX",
+    "12fRLUoZ-8cFM6DyReqLkJFpzOhZvujHU",
+    "14CbKjvIP2xNPe00JKXo80IxVs8ovxLN4"
+   ]
+  },
+  {
+   "id": 10,
+   "name": "PowerInfi DC",
+   "info": "7 kWh · Xếp chồng · HV",
+   "group": "Pin lưu trữ",
+   "models": [
+    "MH-BAT7.0-HPE"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerInfi · All-in-One",
+     33
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 8",
+     33
+    ],
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     8
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     9
+    ]
+   ],
+   "specs": [
+    [
+     "Dung lượng định mức",
+     "7,03 kWh/mô-đun"
+    ],
+    [
+     "Dung lượng khả dụng",
+     "6,86 kWh/mô-đun"
+    ],
+    [
+     "Công suất sạc/xả liên tục",
+     "3,5 kW/mô-đun"
+    ],
+    [
+     "Kiểu lắp",
+     "Đặt sàn hoặc treo tường"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "images": [
+    "1OjcmXzbjJcSsKjqysaMWD8ntslYsoONi",
+    "1i6qOlODT9Q4Veb9W3NIJHSz4D8Rt6Fol",
+    "1386tJwnS00CKAvZNA8rbnZxYWB7qV6BD"
+   ]
+  },
+  {
+   "id": 0,
+   "name": "EVC 1.0",
+   "info": "7 / 11 / 22 kW · AC",
+   "group": "Trụ sạc",
+   "models": [
+    "MH-EVCG-07-AC1",
+    "MH-EVCG-11-AC1",
+    "MH-EVCG-22-AC1"
+   ],
+   "docs": [
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     0
+    ]
+   ],
+   "specs": [
+    [
+     "Sạc AC 1 pha",
+     "7 kW · 230 V"
+    ],
+    [
+     "Sạc AC 3 pha",
+     "11 / 22 kW · 400 V"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP55"
+    ]
+   ],
+   "images": [
+    "1MH0tJf94RouWbK0mesdNiRDjEAcPEPmN",
+    "15baHxWfkMyrNfGi6QL8naWjjyTkBpTsR",
+    "1wmCw8PsDbmo0bXY4otWPCJX24uBk5Cmy",
+    "1o0lSpf2o7rEFenumvYnmhZFK7OtPrHSg",
+    "1MyD4IfDEZiFuMxF7pxx2PeVr4Z5cqAwd"
+   ]
+  },
+  {
+   "id": 24,
+   "name": "HiEnergy S",
+   "info": "1 pha",
+   "group": "All-in-One",
+   "models": [
+    "HEC2-S3.68Hr2",
+    "HEC2-S3.8Hr2",
+    "HEC2-S5.0Hr2",
+    "HEC2-S6.0Hr2"
+   ],
+   "docs": [],
+   "specs": [
+    [
+     "Kết nối lưới",
+     "1 pha"
+    ]
+   ],
+   "images": [
+    "1CEllvCAHPNgSVTV0Hjhu59s9MGYOvESP",
+    "1Mf7GjVTVSsuUUUoYwzPUHf1mm4fPV99Q",
+    "1YV2jFGR4XSgX1twgOC_NQLc5Brk0hb1c",
+    "1-gg3f_saNgVJylhYAlw5THX2OAixbq6g"
+   ]
+  },
+  {
+   "id": 25,
+   "name": "HiEnergy T",
+   "info": "3 pha",
+   "group": "All-in-One",
+   "models": [
+    "HEC2-T8.0Hr2-Eu",
+    "HEC2-T10.0Hr2-Eu",
+    "HEC2-T12.0Hr2-Eu",
+    "HEC2-T15.0Hr2-Eu"
+   ],
+   "docs": [],
+   "specs": [
+    [
+     "Kết nối lưới",
+     "3 pha"
+    ]
+   ],
+   "images": [
+    "1IUV7H5vFM5Fw363DMd-r3wVw9gm5M65N",
+    "1L982PQ8kWJAcA70Y0T0Ix4c3gWMnp-IC"
+   ]
+  },
+  {
+   "id": 26,
+   "name": "BackupCore",
+   "info": "Backup Box",
+   "group": "Phụ kiện",
+   "models": [],
+   "docs": [],
+   "specs": [
+    [
+     "Dòng sản phẩm",
+     "BackupCore Backup Box"
+    ]
+   ],
+   "images": [
+    "1boaVDN-O9uZXgYLb90HtNB73GTBTfWT5"
+   ]
+  },
+  {
+   "id": 40,
+   "name": "Pin xếp chồng LST",
+   "info": "5–20 kWh · LV",
+   "group": "Pin lưu trữ",
+   "models": [
+    "MH-BAT5.0-LST",
+    "MH-BATS5.0-LST",
+    "MH-BATS10.0-LST",
+    "MH-BATS15.0-LST",
+    "MH-BATS20.0-LST"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerX1 · Standalone ESS",
+     34
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 11",
+     34
+    ],
+    [
+     "Manual",
+     "Hướng dẫn sử dụng",
+     23
+    ],
+    [
+     "Manual",
+     "Hướng dẫn lắp đặt",
+     22
+    ]
+   ],
+   "specs": [],
+   "images": []
+  },
+  {
+   "id": 41,
+   "name": "Pin lưu trữ LC",
+   "info": "16 kWh · LV",
+   "group": "Pin lưu trữ",
+   "models": [
+    "MH-BAT16.0-LC",
+    "MH-BAT16.0-LC-Pro"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerX1 · Standalone ESS",
+     34
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 10",
+     34
+    ]
+   ],
+   "specs": [],
+   "images": []
+  },
+  {
+   "id": 42,
+   "name": "Pin xếp chồng HP",
+   "info": "5–120 kWh · HV",
+   "group": "Pin lưu trữ",
+   "models": [
+    "MH-BAT5.0-HP"
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "PowerX1 · Standalone ESS",
+     34
+    ],
+    [
+     "Datasheet",
+     "Thông số · Trang PDF 13",
+     34
+    ]
+   ],
+   "specs": [],
+   "images": []
+  }
+ ],
+ "files": {
+  "0": [
+   "EN-UM-MH-EVCG-22-AC1-CR-V1.01-260912.pdf",
+   "15g588yRnvhXT0y1vIBjSr4GIBNXXv4nq"
+  ],
+  "2": [
+   "EN-QG-MH-HYIV3.0-SHE-CR-V1.01-260817.pdf",
+   "1SFS34gQyyZaSP8eD51_ZWCFPtKUmnWop"
+  ],
+  "3": [
+   "EN-UM-MH-HYIV3.0-SHE-CR-V1.01-260817.pdf",
+   "13wCHqyIIU2sTNwSPpfHqzljotdPe3jYA"
+  ],
+  "4": [
+   "EN-UM-MH-HYIV5.0-THE-CR-V1.01-260817.pdf",
+   "1gq21ScIZBOfND-Ykrbf3S9KJFPCsHHNk"
+  ],
+  "5": [
+   "EN-QG-MH-HYIV5.0-THE-CR-V1.01-260817.pdf",
+   "1zn26uemqYbeuMuXfIVm66YB4WQvFtPSO"
+  ],
+  "6": [
+   "EN-QG-MH-BAT5.0-HPE-G-CR-V1.01-260317.pdf",
+   "1XW7F17OOE3Wm-_HnuKaC53DdRLq3eDjw"
+  ],
+  "7": [
+   "EN-UM-MH-BAT5.0-HPE-G-CR-V1.01-260317.pdf",
+   "16O3CZhfiYQisKP7_dXLvjsppDsCSCi7C"
+  ],
+  "8": [
+   "EN-UM-MH-BAT7.0-HPE-CR-V1.01-260323.pdf",
+   "1x16-P4vnIVl5h0ECWP43PLZ65WrdjXWE"
+  ],
+  "9": [
+   "EN-QG-MH-BAT7.0-HPE-CR-V1.01-260323.pdf",
+   "1ByS0_TbOI95jRIBcm665tHVMp6_6fo1W"
+  ],
+  "10": [
+   "EN- 新欧单新欧三发布会.pdf",
+   "1jCzsFTJn1OFvNLYb1vk-I1IbpMGeBLPL"
+  ],
+  "11": [
+   "EN- 新欧单新欧三发布会.pptx",
+   "1X7wlIklfDQwgFmLah8oIcsDFBDvNkN2H"
+  ],
+  "12": [
+   "Hiconics All in One RESS Leaflet_EN_EU.pdf",
+   "1HAqfuFfpczuRanwk5E7iKLVi8zp0ZeOf"
+  ],
+  "13": [
+   "Hiconics All in One RESS Leaflet_FR.pdf",
+   "1RvlUKgDsYRLlt7epXDfePyU-yARXwmsk"
+  ],
+  "14": [
+   "EN-分体机发布会.pdf",
+   "1iPDU7lRPxavAR5ZQCN_blNhKsi4xzWXD"
+  ],
+  "15": [
+   "Hiconics Standalone RESS Leaflet_EN.pdf",
+   "17ZQK0lA1wikmAeoyzjMhcj-g0jOR6Oey"
+  ],
+  "16": [
+   "Hiconics PowerX1 Standalone ESS.pdf",
+   "1fkKqbiKcSV0IBDHkgsA40pBOReCJDf3V"
+  ],
+  "17": [
+   "Hiconics Standalone RESS Leaflet _FR.pdf",
+   "11t7EqiOFU7-3GvHEN2_LjBEi1yJ8GpCI"
+  ],
+  "18": [
+   "EN-UM-MH-HYIV25.0-TH-CR-V1.01-261012.pdf",
+   "1cZ32Rq-JNA3N33tWaRlYXYfpcsjZbAaC"
+  ],
+  "19": [
+   "EN-QG-MH-HYIV25.0-TH-CR-V1.01-261012.pdf",
+   "1u2CxHc4YA7kSV0h0wU344pfKH-iOv4zh"
+  ],
+  "20": [
+   "EN-UM-M-HYIV8.0-TL-CR-V1.4-261012.pdf",
+   "1MgwRyzHOMZDsmHNv7wc1Dy7ZQfTwzuJa"
+  ],
+  "21": [
+   "EN-QG-M-HYIV8.0-TL-CR-V1.4-261012.pdf",
+   "19Ub3ghgywYHM-DbxlRVypLzYBFZg7Eug"
+  ],
+  "22": [
+   "EN-QG-MH-BATS (LST) Series-CR V1.3 260123.pdf",
+   "1GqrK8L8BdS_DGqUJkwz7glc_GkUOa4iw"
+  ],
+  "23": [
+   "EN-UM-MH-BATS (LST) Series-CR V1.2 260818.pdf",
+   "18dkxaYVd8iT9bcfcncDXyxjr6A_Nspdz"
+  ],
+  "28": [
+   "EN-UM-MH-BAT16.0-LINT-CR V1.1 260803.pdf",
+   "1imaG9g2-wc3vSQEfWdEHXQOtR5ElYcIO"
+  ],
+  "29": [
+   "EN-QG-MH-BAT16.0-LINT-CR V1.3 260730.pdf",
+   "1aIgkmOU4BI05ds1N9b8iciIooFI0I5er"
+  ],
+  "30": [
+   "EN-UM-MH-BAT16.0-LINT-Pro-CR V1.2 260824.pdf",
+   "1dVpMhJUsAMmFAeVxoSwdGkXTWtQuGY4P"
+  ],
+  "31": [
+   "EN-QG-MH-BAT16.0-LINT-Pro-CR V1.3 260819.pdf",
+   "1JaTBq6SHvEstIbIVvGR7o6JgMqMGmXqb"
+  ],
+  "32": [
+   "Hiconics All in One RESS Product Catalogue_V1.0.0-260803_Be_digital.pdf",
+   "1hKGifblioJpBvzj-MIAx0fiYveyOxMLU"
+  ],
+  "33": [
+   "Hiconics All in One RESS Product Catalogue_V1.0.0-2607803_global_digital.pdf",
+   "1Nf9VBw4W2kORcJXM0JaphVuQM_f-EnBZ"
+  ],
+  "34": [
+   "Hiconics Standalone ESS Product Catalogue_V1.0.0-260803_global_digital.pdf",
+   "1c43iuUQzq5qsGm_ahmPz0PaAAF_o-k_k"
+  ],
+  "35": [
+   "Hiconics Standalone ESS Product Catalogue_V1.0.0-260803_Be_digital.pdf",
+   "1jWISHlexUZoyr87gSL0MLEIAczYrVn4v"
+  ],
+  "36": [
+   "Hieco能源管理系统全产品（法语）.pdf",
+   "1xDdSzMn0FLb21Wtmb8anW57Pq-y2Y8GD"
+  ]
+ },
+ "videos": [
+  "1dAkQv6HULVj5hVuskcTNapFcz52dhPmu",
+  "1X0_JXi6XMGrQDaUH4Iw06jqDlIvxPTfz",
+  "1_0ijpnrlP3bE_Wd5RluqJywP0U7c8kOH",
+  "1DsM7cRDGrMJfNnnUe5Cswf1GNThxBo9b",
+  "111I1EwoMwZTdrHMNCrlIAv0oihxGBcvE"
+ ]
+}
