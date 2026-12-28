@@ -14,21 +14,7 @@ export function size(v){
  const cost=v.quote>0?v.quote:(v.cost>0&&(!modules||v.bcost>0)?kw*v.cost+modules*5.12*v.bcost:0);
  // A 1.15 DC/AC ratio is a planning assumption. Never round a backup load down.
  const ac=Math.max(kw/1.15,backup?v.load:0);
- const one=v.phase==='1',cap=one?[3,3.68,3.8,4,4.6,5,6,8,10,12]:[5,6,8,10,12,15];
- let candidate=cap.find(n=>n>=ac),group=one?1:5,model='';
- if(!modules&&one&&ac<=6){group=18;candidate=[3,3.6,4,4.6,5,6].find(n=>n>=ac)}
- if(!modules&&!one&&ac>15){group=16;candidate=[15,20,25,29.9,30].find(n=>n>=ac)}
- if(candidate&&count&&!limit){
-  const code=Number.isInteger(candidate)?candidate.toFixed(1):String(candidate);
-  model='MH-HYIV'+code+'-'+({1:'SHE',5:'THE',18:'SL-EU',16:candidate===15?'TH-S4':'TH'})[group];
- }
- let midea='';
- if(!limit&&count){
-  const options=one?(modules?[3,3.68,3.8,4,4.6,5,6,8]:[3,3.6,4,4.6,5,6,8,10,12]):(modules?[5,6,8,10,12,15]:[8,10,12,14,15,20,25,29.9,30]);
-  const k=options.find(n=>n>=ac);
-  if(k)midea=modules?'MEI2-H'+(one?'S':'T')+k+'H-AIO':one?'MEI2-HS'+k+'L':k<15?'M-H'+k+'L':'MEI2-HT'+k+'H';
- }
- return {daily,day,night,need,modules,limit,target,required,max,count,kw,gen,used,stored,saving,cost,years:cost&&saving?cost*1e6/(saving*12):0,ac,candidate,group,model,midea,backup,shift};
+ return {daily,day,night,need,modules,limit,target,required,max,count,kw,gen,used,stored,saving,cost,years:cost&&saving?cost*1e6/(saving*12):0,ac,backup,shift};
 }
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/(\d)[.,](?=\d{3}(?:\D|$))/g,'$1').replace(/(\d),(?=\d)/g,'$1.').replace(/m²/g,'m2');
 export function parse(msg){

@@ -8,11 +8,11 @@ const sources=[
 ]
 const lessons=[
  ['Dòng điện trong nhà','Điện từ mái nhà đi đâu?',
- 'Lúc trưa, nhà bạn dùng 2 kW trong khi hệ mặt trời phát 4 kW. Phần điện còn lại đi đâu? Hãy đổi mức nắng và tải trong mô hình bên dưới.',
- [['Tấm quang điện (PV)','Biến ánh sáng thành điện một chiều (DC). Pin lưu trữ là thiết bị khác, dùng để giữ điện cho lúc cần.'],
+ 'Lúc trưa, nhà bạn dùng 2 kW trong khi dàn pin mặt trời (PV) phát 4 kW. Phần điện còn lại đi đâu? Tải trong ví dụ là tổng công suất các thiết bị đang bật. Hãy đổi mức nắng và lượng điện nhà đang dùng trong mô hình bên dưới.',
+ [['Tấm quang điện (PV)','Biến ánh sáng thành điện một chiều (DC). Pin lưu trữ là thiết bị khác, dùng để trữ điện để dùng sau.'],
  ['Inverter','Biến điện DC thành điện xoay chiều (AC) cho thiết bị trong nhà. Trong ví dụ này, inverter hybrid còn điều phối việc sạc và xả pin.'],
  ['Tải và điện lưới','Tải là các thiết bị đang dùng điện. Nếu PV và pin không đủ, lưới bù phần thiếu. Khi dư, hệ thống có thể giảm phát hoặc đưa điện lên lưới nếu được phép.']],
- 'Thử chọn Buổi tối, rồi tắt pin. Cùng một mức sử dụng, nhà sẽ phải lấy nhiều điện lưới hơn.',
+ 'Thử chọn “Buổi tối”, rồi bỏ chọn “Dùng pin lưu trữ”. Cùng một mức sử dụng, nhà sẽ phải lấy nhiều điện lưới hơn.',
  'Nhà đang dùng 3 kW, PV cấp 2 kW và pin không xả. Lưới cần bù bao nhiêu?', ['1 kW','2 kW','3 kW'],0,'Công suất còn thiếu bằng 3 − 2 = 1 kW, nếu bỏ qua tổn thất.',0],
  ['Đọc kW, kWp và kWh','Một “số điện” là bao nhiêu?',
  'Hóa đơn ghi 450 kWh trong 30 ngày. Con số đó cho biết tổng điện năng, chưa cho biết nhà dùng bao nhiêu thiết bị cùng lúc.',
@@ -26,28 +26,28 @@ const lessons=[
  [['Chuỗi (string)','Trong một chuỗi nối tiếp, điện áp các tấm cộng lại và dòng đi qua các tấm là như nhau. Các chuỗi song song cùng điện áp sẽ cộng dòng.'],
  ['Thông số trên nhãn','Voc là điện áp hở mạch, Isc là dòng ngắn mạch. Vmp và Imp là điện áp và dòng tại điểm công suất cực đại. Pmax xấp xỉ Vmp × Imp.'],
  ['Nhiệt độ và bóng che','Khi trời lạnh, Voc thường tăng. Khi tấm nóng, điện áp làm việc thường giảm. Bóng cây hoặc bồn nước có thể làm giảm sản lượng cả chuỗi.']],
- 'Một tấm có Vmp 40 V và Imp 13,75 A đạt khoảng 550 W tại điểm này. Kỹ sư còn phải kiểm tra giới hạn điện áp, dòng và nhiệt độ trước khi chọn số tấm mỗi chuỗi.',
+ 'Một tấm giả định có Vmp 40 V và Imp 13,75 A đạt khoảng 550 W tại điểm này. Kỹ sư còn phải kiểm tra giới hạn điện áp, dòng và nhiệt độ trước khi chọn số tấm mỗi chuỗi.',
  '12 tấm công suất 500 Wp tạo thành dàn bao nhiêu kWp?', ['0,6 kWp','60 kWp','6 kWp'],2,'12 × 500 = 6.000 Wp, tương đương 6 kWp.',0],
  ['Inverter và MPPT','Vì sao cần bộ biến tần?',
  'Điểm cho công suất cao nhất của dàn PV thay đổi theo nắng và nhiệt độ. Inverter điều chỉnh điểm làm việc để khai thác điện từ mái nhà.',
- [['MPPT','Bộ bám điểm công suất cực đại. Hai vùng mái có hướng khác nhau có thể cần các MPPT độc lập. Số đầu cắm và số MPPT có thể khác nhau.'],
+ [['MPPT','Bộ bám điểm công suất cực đại tự điều chỉnh để lấy nhiều điện nhất có thể từ dàn PV. Hai vùng mái có hướng khác nhau có thể cần các MPPT độc lập. Số đầu cắm và số MPPT có thể khác nhau.'],
  ['Công suất DC và AC','kWp mô tả dàn PV, còn kW AC mô tả đầu ra của inverter. Nếu công suất khả dụng vượt mức chuyển đổi cho phép, inverter có thể giới hạn công suất.'],
  ['Một pha và ba pha','Cần đối chiếu với nguồn điện tại công trình và tải từng pha. Xem riêng công suất cổng dự phòng và khả năng chịu tải khởi động.']],
- 'Dàn 6,6 kWp với inverter 5 kW AC có tỷ lệ DC/AC là 6,6 ÷ 5 = 1,32. Tỷ lệ này chỉ mô tả cấu hình, chưa xác nhận thiết bị tương thích.',
+ 'Dàn 6,6 kWp với OMNI X SE 6 kW AC có tỷ lệ DC/AC là 6,6 ÷ 6 = 1,1. Tỷ lệ này chỉ mô tả cấu hình, chưa xác nhận thiết bị tương thích.',
  'Mái phía đông và phía tây nhận nắng khác nhau. Tính năng nào giúp từng vùng làm việc độc lập?', ['Nhiều MPPT độc lập','Màn hình lớn hơn','Dung lượng pin lớn hơn'],0,'MPPT riêng có thể theo dõi điểm làm việc của từng nhóm tấm.',1],
  ['Các kiểu hệ thống','Khi mất điện, nhà còn điện không?',
- 'Cùng có tấm PV trên mái, nhưng hai ngôi nhà có thể phản ứng khác nhau khi mất lưới.',
+ 'Hai nhà cùng có tấm PV trên mái. Khi mất điện lưới, việc đèn có sáng hay không phụ thuộc vào hệ thống từng nhà.',
  [['Hòa lưới (on-grid)','Hệ hòa lưới thông thường ngừng cấp điện khi mất lưới để tránh phát điện ngược ra đường dây đang bị cô lập. Có nắng vẫn có thể mất điện.'],
  ['Hybrid có dự phòng','Một số inverter có cổng Backup hoặc EPS cấp cho tải ưu tiên sau khi tách an toàn khỏi lưới. Phải kiểm tra model, nguồn năng lượng, thiết bị chuyển nguồn và thiết kế thực tế.'],
  ['Độc lập (off-grid)','Vận hành không dựa vào lưới. Cần cân đối nhu cầu ngày đêm, nhiều ngày ít nắng và nguồn dự phòng nếu cần.']],
  'Nếu chỉ cần giữ đèn, Wi-Fi và tủ lạnh, hãy liệt kê công suất và thời gian dùng từng thiết bị. Tủ lạnh còn có dòng khởi động cần được kiểm tra.',
  'Hệ hòa lưới thông thường không có dự phòng. Khi mất lưới vào trưa nắng, điều gì thường xảy ra?', ['Nhà luôn có đủ điện','Inverter dừng cấp điện','Điện tự chuyển sang pin'],1,'Muốn duy trì tải phải có hệ thống hỗ trợ vận hành dự phòng đúng thiết kế.',1],
- ['Pin lưu trữ và BMS','Pin 10 kWh cấp điện được bao lâu?',
+ ['Pin lưu trữ và BMS','Hai mô-đun 5,1 kWh dùng được bao lâu?',
  'Thời gian dự phòng phụ thuộc vào lượng điện còn dùng được và mức tải. Cũng phải kiểm tra giới hạn công suất đầu ra.',
  [['SOC và DoD','SOC là phần trăm điện còn lại. DoD là độ sâu xả. Nếu bắt đầu ở 90% và dừng ở 20%, phần dung lượng được sử dụng là 70% dung lượng danh định.'],
  ['BMS và tương thích','Bộ quản lý pin theo dõi điện áp, dòng, nhiệt độ và giới hạn vận hành. Pin LV (áp thấp) hoặc HV (áp cao) cần đúng dải điện áp và giao thức giao tiếp với inverter.'],
  ['Công suất xả','Dung lượng kWh cho biết pin chứa bao nhiêu điện. Giới hạn kW cho biết tải lớn đến đâu có thể được cấp cùng lúc. Cần xét cả pin và inverter.']],
- 'Ví dụ từ 90% xuống 20%, hiệu suất xả tới tải giả định 90%. Pin 10 kWh cấp được khoảng 10 × 0,7 × 0,9 = 6,3 kWh. Tải đều 0,9 kW có thể chạy khoảng 7 giờ nếu không có nguồn khác.',
+ 'Ví dụ từ 90% xuống 20%, hiệu suất xả tới tải giả định 90%. Hai mô-đun UNI X RE có tổng dung lượng 10,2 kWh. Điện tới tải khoảng 10,2 × 0,7 × 0,9 = 6,43 kWh. Tải đều 0,9 kW có thể chạy khoảng 7,1 giờ nếu không có nguồn khác.',
  'Pin cấp đến tải được 6 kWh. Tải đều 2 kW, trong giới hạn thiết bị, chạy được khoảng bao lâu?', ['12 giờ','6 giờ','3 giờ'],2,'Thời gian bằng điện năng dùng được chia công suất tải, tức 6 ÷ 2 = 3 giờ.',2],
  ['Tủ điện và phụ kiện','Những thành phần thường ít được chú ý',
  'Theo dõi đường đi từ mái nhà đến điểm đấu nối giúp bạn hiểu vai trò của từng nhóm phụ kiện khi đọc báo giá.',
@@ -68,9 +68,18 @@ const lessons=[
  [['Điện mặt trời dùng tại chỗ','18 − 4 = 14 kWh. Tỷ lệ tự dùng là phần điện PV được tiêu thụ tại nhà, tương đương 14 ÷ 18 ≈ 78%.'],
  ['Tổng nhu cầu của nhà','14 + 6 = 20 kWh. Tỷ lệ đáp ứng bằng PV là 14 ÷ 20 = 70%. Hai tỷ lệ có mẫu số khác nhau.'],
  ['Đọc dấu hiệu bất thường','Đối chiếu cùng khoảng thời gian, thời tiết và trạng thái kết nối dữ liệu. Nếu ứng dụng báo lỗi, lưu mã cảnh báo, thời điểm, ảnh màn hình và liên hệ kỹ thuật.']],
- 'Bài tập tại nhà: ghi kWh trên hóa đơn, giờ dùng tải lớn, số pha, tình trạng che bóng và tải cần duy trì khi mất điện. Đây là đầu vào hữu ích cho buổi tư vấn.',
+ 'Ở nhà, hãy ghi kWh trên hóa đơn, giờ dùng tải lớn, số pha, tình trạng che bóng và tải cần duy trì khi mất điện. Đây là đầu vào hữu ích cho buổi tư vấn.',
  'Hệ không pin phát 12 kWh, đưa lên lưới 2 kWh và mua thêm 5 kWh. Tổng điện nhà dùng là bao nhiêu?', ['17 kWh','19 kWh','15 kWh'],2,'12 − 2 + 5 = 15 kWh. Nếu có pin, cần tính thêm dòng sạc, xả và tổn thất.',0]
 ]
+lessons.push([
+ 'Lưu trữ cho nhà xưởng','Cùng 261 kWh, hai tủ khác nhau ở đâu?',
+ 'Một nhà xưởng muốn trữ điện để dùng vào giờ cao điểm. Ngoài dung lượng, cần biết điện mặt trời sẽ đi vào hệ thống bằng đường nào.',
+ [['CLOU Aqua X261 · Có Solar','Tủ tích hợp mô-đun MPPT để khai thác điện từ dàn PV. Khi đọc hồ sơ, hãy tìm riêng thông số đầu vào PV.'],
+  ['CLOU Aqua E261 · Lưu trữ standalone','Đây là tủ lưu trữ riêng, không tích hợp mô-đun MPPT Solar. Nếu nhà xưởng có điện mặt trời, cần xem thiết kế kết nối với hệ thống hiện hữu.'],
+  ['125 kW và 261 kWh','125 kW cho biết công suất danh định. 261 kWh cho biết lượng điện danh định có thể tích trữ. Hai tủ có cùng hai con số này.']],
+ 'Ở mức tải đều 125 kW, phép chia 261 ÷ 125 cho khoảng 2,09 giờ lý thuyết. Thời gian thực tế phụ thuộc mức sạc, giới hạn xả, tổn hao và tải phụ trợ.',
+ 'Tủ nào có mô-đun MPPT Solar tích hợp?', ['Aqua X261','Aqua E261','Cả hai'],0,'Aqua X261 tích hợp MPPT. Aqua E261 là tủ lưu trữ standalone.',2
+])
 const drawing={
  sun:'M12 2v2M12 20v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0',
  home:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
@@ -79,16 +88,61 @@ const drawing={
 }
 const icon=id=>'<svg width="25" height="25" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+drawing[id]+'"/></svg>'
 const num=v=>v.toLocaleString('vi-VN')+' kW'
+// Use the same group IDs, artwork and profiles as the product library.
+const examples=[
+ [],
+ [[130,'OMNI X SE · 6 kW','MEI2-HS6L · Công suất AC của inverter.'],[140,'UNI X RE · 5,1 kWh','MEB2-B5L-RA · Dung lượng một mô-đun pin.']],
+ [[130,'Midea OMNI X SE','Dải MPPT 125–425 V. Đây là khoảng điện áp làm việc của bộ bám điểm công suất.'],[18,'Hiconics PowerX1 SE','Dòng 3–6 kW có 2 MPPT. Mỗi bộ theo dõi một nhóm tấm PV.']],
+ [[18,'PowerX1 SE · Dân dụng','MH-HYIV6.0-SL-EU · 6 kW, một pha, 2 MPPT.'],[301,'KE Energy · Nhà xưởng','KE-GT20KTL4 · 20 kW, hòa lưới, 2 MPPT.']],
+ [[301,'KE Energy · Hòa lưới','KE-GT20KTL4 hoạt động cùng lưới điện.'],[143,'Midea OMNI X SE Off-grid','Dòng độc lập, dùng khi không có lưới điện.']],
+ [[140,'Midea UNI X RE','MEB2-B5L-RA · 5,1 kWh mỗi mô-đun, dạng rack.'],[19,'Hiconics PowerPack RE','MH-BAT5.0-LRA · 5,1 kWh mỗi mô-đun, điện áp danh định 51,2 V.']],
+ [[146,'Midea BackupCore','Hộp chuyển nguồn dự phòng. Chọn đúng phiên bản một pha hoặc ba pha.'],[190,'Midea M0 Controller','Bộ điều khiển quản lý năng lượng iEasy+.']],
+ [[130,'Midea OMNI X SE','Bản 6 kW cho biết công suất AC danh định. Sản lượng mỗi ngày còn tùy nắng và mái nhà.']],
+ [[190,'Midea M0 Controller','Khi xem số liệu, hãy đối chiếu điện mặt trời, điện lưới và tải trong cùng một ngày.']],
+ [[201,'CLOU Aqua X261','125 kW · 261 kWh · Tích hợp Solar (MPPT)'],[202,'CLOU Aqua E261','125 kW · 261 kWh · Lưu trữ standalone']]
+]
 const sim=`<section class="lc-sim">
   <div class="lc-scenes">${['Trưa nắng','Có mây','Buổi tối'].map((v,i)=>'<button data-scene="'+i+'">'+v+'</button>').join('')}</div>
-  <div class="lc-flow">${['Từ mái PV','Tải trong nhà','Pin lưu trữ','Điện lưới'].map((v,i)=>'<div>'+icon(['sun','home','bat','grid'][i])+'<span>'+v+'</span><b></b></div>').join('')}</div>
+  <div class="lc-systems" role="group" aria-label="Chọn hệ minh họa"><button data-kit="0">Midea</button><button data-kit="1">Hiconics</button></div>
+  <div class="lc-flow">
+   <div class="lc-pv">${icon('sun')}<span>Mái PV</span><b></b></div>
+   <i class="lc-dc" aria-hidden="true">→</i>
+   <div class="lc-inv"></div>
+   <i class="lc-ac" aria-hidden="true">→</i>
+   <div class="lc-house">${icon('home')}<span>Nhà dùng</span><b></b></div>
+   <i class="lc-charge" aria-hidden="true"></i>
+   <div class="lc-cell"><div class="lc-bat"></div><b></b></div>
+   <i class="lc-import" aria-hidden="true">↑</i>
+   <div class="lc-grid">${icon('grid')}<span>Điện lưới</span><b></b></div>
+  </div>
   <div class="lc-balance" aria-live="polite"></div>
-  <div class="lc-sliders"><label>PV khả dụng<input type="range" min="0" max="6" step="0.5" value="4"></label><label>Tải đang dùng<input type="range" min="0" max="6" step="0.5" value="2"></label></div>
+  <div class="lc-sliders"><label>Điện từ mái<input type="range" min="0" max="6" step="0.5" value="4"></label><label>Nhà đang dùng<input type="range" min="0" max="6" step="0.5" value="2"></label></div>
   <label class="lc-switch"><input type="checkbox" checked> Dùng pin lưu trữ</label>
   <small>Mô hình tức thời có lưới, ưu tiên tải rồi sạc pin. Pin giả định còn điện và chỗ sạc, tối đa 2 kW mỗi chiều. Không phát ngược, bỏ qua tổn thất. Đây là sơ đồ năng lượng, không dùng để đấu nối.</small>
 </section>`
 const presets=[[4,2],[1,3.5],[0,3]]
-export function mount(root){
+export function mount(root,ctx={}){
+ let kit=0
+ const systems=[
+  [[130,'Inverter OMNI X SE'],[140,'Pin UNI X RE']],
+  [[18,'Inverter PowerX1 SE'],[19,'Pin PowerPack RE']]
+ ]
+ const lookup=id=>ctx.getData?.()?.groups?.find(g=>g.id===id)
+ function card([id,label,desc]){
+  const g=lookup(id), art=ctx.pic
+  if(!g||!art)return ''
+  return '<button type="button" class="lc-profile" data-profile="'+id+'" aria-label="Xem hồ sơ '+label+'">'+art(g,false)+'<span><strong>'+label+'</strong>'+(desc?'<small>'+desc+'</small>':'')+'</span></button>'
+ }
+ function illustrate(){
+  if(!pos){
+   const [inv,bat]=systems[kit]
+   find('.lc-inv').innerHTML=card(inv)||'Inverter'
+   find('.lc-bat').innerHTML=card(bat)||'Pin'
+   many('[data-kit]').forEach((b,i)=>b.setAttribute('aria-pressed',i===kit))
+   flow()
+  }else find('.lc-showcase').innerHTML=examples[pos].map(card).join('')
+ }
+
  if(root.dataset.ready)return
  root.dataset.ready='1'
  const key='midea.learn.solar.1'
@@ -108,6 +162,17 @@ export function mount(root){
   many('[data-scene]').forEach((b,i)=>b.setAttribute('aria-pressed',pv===presets[i][0]&&load===presets[i][1]))
   const values=[num(pv),num(load),(bat>0?'Sạc ':bat<0?'Xả ':'')+num(Math.abs(bat)),num(Math.max(0,-balance))]
   many('.lc-flow b').forEach((b,i)=>b.textContent=values[i])
+  const direction=(sel,on,symbol)=>{
+   const arrow=find(sel)
+   arrow.classList.toggle('lc-active',!!on)
+   if(symbol)arrow.textContent=symbol
+  }
+  direction('.lc-dc',pv>Math.max(balance,0))
+  direction('.lc-ac',load>Math.max(-balance,0))
+  direction('.lc-charge',bat,bat<0?'↑':'↓')
+  direction('.lc-import',balance<0)
+  find('.lc-cell').classList.toggle('lc-off',!c.checked)
+  if(!c.checked)find('.lc-cell b').textContent='Đã tắt'
   const steps=[]
   if(Math.min(load,pv))steps.push('PV → Nhà '+num(Math.min(load,pv)))
   if(bat)steps.push((bat>0?'PV → Pin ':'Pin → Nhà ')+num(Math.abs(bat)))
@@ -138,7 +203,8 @@ export function mount(root){
   find('.lc-paper').innerHTML=`
    <div class="lc-step">BÀI ${String(pos+1).padStart(2,'0')} · KIẾN THỨC SOLAR</div>
    <h2 tabindex="-1">${title}</h2><p>${intro}</p>
-   ${pos===0?sim:''}
+   ${pos===0?sim:'<div class="lc-showcase"></div>'}
+   <small class="lc-tip" ${!lookup(130)?'hidden':''}>Chọn hình thiết bị để xem hồ sơ sản phẩm.${pos===0?' Hình minh họa chức năng, cần xác nhận khả năng ghép nối theo từng mã máy.':''}</small>
    ${blocks.map(([t,p])=>'<h3>'+t+'</h3><p>'+p+'</p>').join('')}
    <div class="lc-example"><strong>${pos===6?'Lưu ý an toàn':'Áp dụng'}</strong><p>${example}</p></div>
    <section class="lc-quiz"><div class="lc-step">TỰ KIỂM TRA</div><h3>${question}</h3>
@@ -148,7 +214,7 @@ export function mount(root){
    <div class="lc-actions"><button data-jump="${pos-1}" ${!pos?'disabled':''}>← Bài trước</button><button class="lc-next"></button></div>
    <small>Đọc thêm · <a href="${sources[source][1]}" target="_blank" rel="noopener noreferrer">${sources[source][0]} ↗</a></small>`
   progress()
-  if(pos===0)flow()
+  illustrate()
   if(scroll){find('h2').focus({preventScroll:true});root.scrollIntoView({block:'start'})}
  }
  function go(i){if(!lessons[i])return;pos=i;save();view(true)}
@@ -157,13 +223,15 @@ export function mount(root){
  <small class="lc-storage"></small>
  <select aria-label="Chọn bài học" class="lc-select"></select>
  <nav aria-label="Lộ trình Solar">${lessons.map(([t],i)=>'<button data-lesson="'+i+'"><b></b>'+t+'</button>').join('')}</nav>
- </div><article class="lc-paper"></article></div><div hidden class="lc-finish" role="status">Bạn đã hoàn thành cả 9 bài. <a href="#solar">Thử tính hệ Solar với hóa đơn điện của bạn →</a></div>`
+ </div><article class="lc-paper"></article></div><div hidden class="lc-finish" role="status">Bạn đã hoàn thành cả ${lessons.length} bài. <a href="#solar">Thử tính hệ Solar với hóa đơn điện của bạn →</a></div>`
  find('.lc-select').onchange=e=>go(+e.target.value)
  root.oninput=e=>{if(e.target.closest('.lc-sim'))flow()}
  root.onclick=e=>{
   const b=e.target.closest('button')
   if(!b)return
-  const {lesson,jump,scene,choice}=b.dataset
+  const {lesson,jump,scene,choice,profile}=b.dataset
+  if(profile!=null)return ctx.openProfile?.(lookup(+profile))
+  if(b.dataset.kit!=null){kit=+b.dataset.kit;illustrate();return}
   if(lesson!=null||jump!=null)return go(Number(lesson??jump))
   if(scene!=null){
    many('.lc-sim input[type=range]').forEach((r,i)=>r.value=presets[scene][i]);flow()
@@ -177,4 +245,8 @@ export function mount(root){
   }
  }
  view()
+ document.getElementById('solar')?.addEventListener('solar-data',()=>{
+  illustrate()
+  find('.lc-tip').hidden=!lookup(130)
+ })
 }

@@ -1,5 +1,6 @@
-import {regions} from './regions.js?v=29f';
-import {estimate,area,roofs,types} from './estimate.js?v=29f';
+import {choose,controls,capacity,bind,savePDF} from './kits.js?v=32a';
+import {regions} from './regions.js?v=32a';
+import {estimate,area,roofs,types} from './estimate.js?v=32a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),cash=n=>fmt(n,0)+' đ';
 const btn=(a,t,c='')=>`<button type="button" data-q="${a}" class="${c}">${t}</button>`;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
@@ -13,19 +14,19 @@ function locations(q=''){
  const start=[0,25,44][j],list=regions.slice(start,[25,44,63][j]);
  return `<details><summary>Miền ${t} · ${list.length} tỉnh, thành</summary><div class="qgrid">${list.map((n,k)=>item(n,start+k)).join('')}</div></details>`}).join('');
 }
-export function report(x,r){
+export function report(x,r,kit){
  const range=(a,u)=>a.length?[...new Set(a.map(n=>fmt(n)))].join('–')+' '+u:'Cần khảo sát';
- const inv=(x.phase===1?[3,4,5,6,8,10,12]:[5,6,8,10,12,15,20,25,30,40,50]).find(v=>v>=r.kw/1.15);
+ const inv=kit?kit.inv?.kw:(x.phase===1?[3,4,5,6,8,10,12]:[5,6,8,10,12,15,20,25,30,40,50]).find(v=>v>=r.kw/1.15);
  const avg=(r.price[0]+r.price[1])/2||0;
- const mode=r.hybrid?'Hybrid + pin '+r.battery+' kWh':'Hòa lưới, không pin';
- const warning=[r.clipped?'Mái giới hạn công suất.':'',!inv?'Cần kiểm tra số pha.':'',r.manual?'Cần dự toán riêng.':'',!r.savings?'Không có điện tự dùng.':''].filter(Boolean).join(' ');
+ const mode=r.hybrid?'Hybrid + pin '+fmt(r.battery,2)+' kWh':'Hòa lưới, không pin';
+ const warning=[r.clipped?'Mái giới hạn công suất.':'',!inv?'Cần chọn inverter riêng.':'',r.manual?'Cần dự toán riêng.':'',!r.savings?'Không có điện tự dùng.':''].filter(Boolean).join(' ');
  const rows=[
  ['Địa điểm',regions[x.i][0]+' · '+types[x.type]],
  ['Tiêu thụ mỗi tháng',fmt(r.month,0)+' kWh · '+cash(x.bill)],
  [roofs[x.kind],fmt(x.roof)+' m² · '+x.phase+' pha'],
  ['Ban ngày / ban đêm',(100-x.night)+'% / '+x.night+'%'],
- ['Công suất đề xuất',fmt(r.kw)+' kWp · '+r.count+' tấm × 650 Wp'],
- ['Diện tích dự kiến',fmt(r.kw*area[x.kind])+' m² tính cả khoảng trống'],
+ ['Công suất hệ thống',fmt(r.kw,2)+' kWp · '+r.count+' tấm × 650 Wp'],
+ ['Diện tích dự kiến',fmt(r.kw*area[x.kind],2)+' m² tính cả khoảng trống'],
  ['Cấu hình',mode],
  ['Inverter tham khảo',inv?fmt(inv)+' kW · '+x.phase+' pha':'Cần chọn riêng'],
  ['Sản lượng dự kiến',fmt(r.generation*30,0)+' kWh/tháng'],
@@ -41,7 +42,7 @@ export function report(x,r){
  'Cần khảo sát mái, tải và thiết bị trước khi chốt. Đây không phải báo giá.'].filter(Boolean);
  const years=Math.min(25,Math.max(12,Math.ceil((r.payback[1]||0)+2)));
  const curve=Array.from({length:years+1},(_,i)=>r.growth(i)/1e6);
- return {rows,notes,curve,avg,top:Math.max(1,avg,...curve),headline:cash(r.savings)+'/tháng',percent:fmt(r.savings/x.bill*100,0)+'%'};
+ return {kit,rows,notes,curve,avg,top:Math.max(1,avg,...curve),headline:cash(r.savings)+'/tháng',percent:fmt(r.savings/x.bill*100,0)+'%'};
 }
 function chart({curve,avg,top}){
  const y=v=>128-111*v/top,n=curve.length-1;
@@ -53,10 +54,11 @@ function chart({curve,avg,top}){
 export function mount(root,ctx){
  root.innerHTML='<div class="qw"></div><div hidden id="qadv">'+btn('return','← Tính theo hóa đơn')+'<div id="qbody"></div></div>';
  const $=s=>root.querySelector(s),w=$('.qw'),adv=$('#qadv');
- let x=fresh(),step=0,data;
+ let x=fresh(),step=0,data,edit={};
+ bind(w,ctx,()=>data.kit,v=>{edit=v;draw()});
  function draw(){
  x.sun=regions[x.i][1];
- const r=estimate(x),choice=(k,v,t,s='')=>btn(k+':'+v,t+(s?'<span>'+s+'</span>':''),x[k]===v?'chosen':'');
+ let r=estimate(x,edit); const choice=(k,v,t,s='')=>btn(k+':'+v,t+(s?'<span>'+s+'</span>':''),x[k]===v?'chosen':'');
  const progress=labels.map((t,i)=>btn('step:'+i,t,i<=step?'done':'')).join('');
  let body='';
  if(!step)body=`<h2>Nhà bạn ở tỉnh, thành nào?</h2><p>Tra theo 63 địa danh trước sáp nhập để ước tính số giờ nắng tại nơi lắp.</p>
@@ -73,13 +75,17 @@ export function mount(root,ctx){
  <div class="qrow"><b id="qday"></b><b id="qnight"></b></div><input type="range" aria-label="Phần trăm điện ban đêm" id="qratio" min="0" max="100" value="${x.night}">
  <p class="qhint" id="qmode"></p><label>Điện đang sử dụng</label><div class="qgrid two">${[1,3].map(v=>choice('phase',v,v+' pha')).join('')}</div>`;
  if(step===4){
- data=report(x,r);
+ const plan=choose(ctx,{phase:x.phase,count:r.count,wp:650,need:r.hybrid?(edit.manual?1:Math.max(1,Math.min(r.demand,2*r.kw,50))):0},edit);
+ const {kit}=plan;kit.useBattery=r.hybrid;
+ if(kit.bat)r=estimate(x,{...edit,battery:capacity(kit)});
+ data=report(x,r,kit);
+ if(kit.manual&&kit.inv)edit={...edit,model:kit.inv.model,pack:kit.bat?.model,qty:kit.qty};
  const {rows,notes}=data;
  const line=([k,v])=>`<div class="qline"><span>${k}</span><b>${v}</b></div>`;
  body=`<h2>${regions[x.i][0]} · ${types[x.type]}</h2><p>${cash(x.bill)}/tháng · ${roofs[x.kind]} ${x.roof} m² · ${x.phase} pha</p>
  <div class="qgrid two">${[4,10,6,11].map(i=>`<div class="qstat">${rows[i][0]}<b>${rows[i][1]}</b></div>`).join('')}</div>
- ${line(rows[9])}${line(rows[12])}<p>${notes.join(' ')}</p>
- <div class="qrow">${btn('pdf','↓ Tải PDF','go') }${btn('analysis','Phân tích chi tiết')}</div><p id="qstatus" role="status"></p>
+ ${controls(ctx,plan,r.maxPanels)}${line(rows[9])}${line(rows[12])}<p>${notes.join(' ')}</p>
+ <div class="qrow">${btn('pdf','↓ Tải báo cáo PDF','go') }${btn('analysis','Phân tích chi tiết')}</div><p id="qstatus" role="status"></p>
  <details id="qanalysis"><summary>Hoàn vốn & môi trường</summary>
  <p>Tiết kiệm lũy kế theo năm (triệu đồng). ${data.avg?'Đường cam là chi phí đầu tư trung bình.':''}</p>${chart(data)}
  ${line(rows[13])}${line(rows[14])}
@@ -87,7 +93,7 @@ export function mount(root,ctx){
  <p>Giá trị carbon minh họa trong 25 năm khoảng ${cash(r.co2*25*70000)} với giả định 70.000 đ/tấn. Không cộng khoản này vào hoàn vốn.</p>
  <p>Quy đổi giả định 0,6592 tấn CO₂/MWh, 21 kg/cây/năm, 150 kg/chuyến và 0,12 kg/km.</p></details>
  <details><summary>Thông số hệ thống & cách tính</summary>${rows.slice(0,9).map(line).join('')}
- <p>Giá quy đổi ${cash(x.bill/r.month)}/kWh. Sản lượng bằng công suất × giờ nắng đỉnh × 80%. Chỉ tính phần điện tự dùng, tối đa 90% dung lượng pin mỗi ngày. Đơn giá và dữ liệu nắng tham khảo hungdmt.com.</p></details>
+ <p>Giá quy đổi ${cash(x.bill/r.month)}/kWh. Sản lượng bằng công suất × giờ nắng đỉnh × 80%. Chỉ tính phần điện tự dùng, tối đa 90% dung lượng pin và 90% điện dư mỗi ngày. Vốn đầu tư tham khảo theo kWp, điều chỉnh 2,82 triệu đồng/kWh chênh lệch so với 2 kWh/kWp khi có pin. Đơn giá và dữ liệu nắng tham khảo hungdmt.com.</p></details>
  <div class="qrow">${btn('back','← Chỉnh lại') }${btn('reset','Tính lại từ đầu')}</div>`;
  }
  w.innerHTML=`<div class="qhero"><small>☀　 MIDEA ENERGY　 /　 SOLAR</small>
@@ -95,7 +101,7 @@ export function mount(root,ctx){
  <p>${step===4?'Tiết kiệm tối đa ước tính · giảm '+data.percent+' tiền điện':'Ước tính số tấm pin, chi phí và thời gian hoàn vốn. Tải PDF miễn phí.'}</p></div>
  <div class="qpanel"><div class="qsteps">${progress}</div>${body}
  ${step>0&&step<4?`<p role="status" id="qwarn"></p><div class="qrow">${btn('back','← Quay lại') }${btn('next',step===3?'Xem kết quả →':'Tiếp tục →','go')}</div>`:''}</div>
- <div class="qbottom">${btn('adv','Tính nâng cao & chat tư vấn Hiconics / Midea ↗')}</div>`;
+ <div class="qbottom">${btn('adv','Tính nâng cao & chat tư vấn Midea / Hiconics ↗')}</div>`;
  if(step===2||step===3)hint();
  }
  function hint(){
@@ -112,21 +118,20 @@ export function mount(root,ctx){
  if(t.id==='qroof'){x.roof=Math.max(0,+t.value);hint()}
  if(t.id==='qratio'){x.night=+t.value;hint()}
  };
- root.addEventListener('solar-data',()=>$('#qbody').dispatchEvent(new Event('solar-data')));
+ root.addEventListener('solar-data',()=>{if(step===4)draw();$('#qbody').dispatchEvent(new Event('solar-data'))});
  root.addEventListener('click',async e=>{
  const a=e.target.closest('[data-q]')?.dataset.q;if(!a)return;
  const [k,val]=a.split(':'),v=Number(val);
  if(k==='analysis'){$('#qanalysis').open=true;$('#qanalysis').scrollIntoView({block:'start'});return}
  if(k==='pdf'){
- const status=$('#qstatus'),snapshot=data;
- try{const {download}=await import('./report.js?v=29f');download(snapshot);status.textContent='Đã tạo báo cáo PDF.'}catch{status.textContent='Chưa tạo được PDF. Vui lòng thử lại.'}return;
+ await savePDF(data,$('#qstatus'));return;
  }
  if(k==='adv'){
- const {mount:advanced}=await import('./calculator.js?v=28d');
+ const {mount:advanced}=await import('./calculator.js?v=32a');
  w.hidden=true;adv.hidden=false;
  if(!$('#sc-input'))advanced($('#qbody'),ctx);
  if(step>0&&x.bill>0&&x.roof>0&&x.roof<=1e5){
- const r=estimate(x),f=$('#sc-input');
+ const r=estimate(x,edit),f=$('#sc-input');
  f.reset();
  for(const [name,value] of Object.entries({entry:'bill',bill:x.bill,rate:x.bill/r.month,wp:650,sun:x.sun,area:.65*area[x.kind],target:r.kw,day:100-x.night,phase:x.phase,roof:x.roof,storage:r.hybrid?'night':'none',reserve:0,quote:0}))f.elements[name].value=value;
  f.dispatchEvent(new Event('input',{bubbles:true}));
@@ -136,6 +141,7 @@ export function mount(root,ctx){
  if(k==='return'){adv.hidden=true;w.hidden=false;w.scrollIntoView();return}
  const prev=step;
  if(k==='step'){if(v>=step)return;step=v}
+ if(step!==4||['reset','back','step'].includes(k))edit={};
  if(k==='reset'){x=fresh();step=0}
  if(k==='back')step--;
  if(k==='next'){

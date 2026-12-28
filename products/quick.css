@@ -1,4 +1,4 @@
-@import url('./calculator.css?v=28d');
+@import url('./calculator.css?v=32a');
 #solar .qw{max-width:750px;margin:auto;scroll-margin-top:80px;color:#102e45}
 .qhero,.qpanel{padding:clamp(18px,3vw,32px);border-radius:24px;box-shadow:0 12px 36px #1639530d}
 .qhero{background:radial-gradient(circle at 93% 2%,#fbbe4e 0 22px,#ffffff14 23px 55px,#ffffff09 56px 89px,transparent 90px),linear-gradient(115deg,#102840,#095666);color:white}
@@ -32,3 +32,19 @@
 .qw svg text{font-size:10px;fill:#425c6d}
 #qbody{margin-top:16px}
 @media(max-width:520px){.qgrid,.qsteps{gap:5px}#solar .qw .qgrid button{padding:12px 3px;font-size:13px}.qstat{padding:10px}.qstat b{font-size:15px}#solar .qsteps button{font-size:11px}.qline{font-size:13px}#solar .qpanel{padding:15px}}
+.kit{margin:18px 0;padding-top:16px;border-top:1px solid #dae6ea}
+.kit-mode,.kit-fields,.kit-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#solar .kit-mode{background:#edf4f6;border-radius:16px;padding:4px;gap:4px}
+#solar .kit-mode button{background:transparent;border:none;color:#35566b}
+#solar .kit-mode [aria-pressed=true],#solar .sc-pdf{color:white;background:#006c64}
+#solar .kit label{margin:0;display:flex;font-size:13px}
+.kit-wide,.kit-card:only-child{grid-column:1/-1}
+#solar .kit-fields input{margin:0;height:45px}
+#solar .kit-card{background:#f6fafc;text-align:left;border:1px solid #dce9f1;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;padding:12px}
+#solar .kit-card:hover{border-color:#08857d}
+#solar .kit-card img,#solar .kit-card .unit-photo{width:78px;height:78px;object-fit:contain;flex-shrink:0}
+#solar .kit-card span{font-size:12px;color:#395963;margin:0}
+.kit-card b,.kit-card em{display:block;margin:5px 0;color:#0e3244;font-size:14px}
+.kit-card em{font-style:normal;font-size:12px;color:#007569}
+#solar .kit-note{border-left:3px solid #eda72e;padding:5px 10px}
+@media(max-width:720px){.kit-list,.kit-fields{grid-template-columns:1fr}}
