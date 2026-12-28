@@ -33,7 +33,7 @@
 @media(max-width:550px){.capacity-donut{width:145px;height:145px}.capacity-donut:before{inset:22px}}
 </style>
 
-<link rel="preload" href="products/hiconics.json" as="fetch" crossorigin><link rel="stylesheet" href="products/library.css?v=32a"></head><body>
+<link rel="preload" href="products/hiconics.json" as="fetch" crossorigin><link rel="stylesheet" href="products/library.css?v=32b"></head><body>
 
 <aside class="side"><div class="logo"><img src="products/thumb/logo.webp" alt="Midea" class="midea-logo"><div class="logo-subtitle">MIDEA ENERGY</div></div><nav class="portal" aria-label="Menu chính">
 <a href="#products"><span>◫</span>Sản phẩm</a>
@@ -63,7 +63,7 @@
 
 <section id="inv" class="page hidden"><div class="panel">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><div><h2>Tồn kho theo tháng — P / S / I</h2><p class="mut">P = Nhập trong tháng · S = Bán / xuất trong tháng · I = Tồn cuối tháng. I = Tồn cuối tháng trước + P − S.</p></div></div>
-<div class="toolbar"><input id="search" class="search" placeholder="Tìm model..."><select id="bf"><option value="">Tất cả thương hiệu</option></select><select id="tf"><option value="">Tất cả loại</option></select><select id="sf"><option value="">Tất cả tồn</option><option value="low">Tồn thấp ≤ 2</option><option value="zero">Hết hàng</option><option value="ok">Còn hàng</option></select><select id="invStatus"><option value="">Mọi trạng thái</option><option>Tồn kho</option><option>Sắp về</option><option>Mới về</option></select></div>
+<div class="toolbar"><input id="search" class="search" placeholder="Mã, 6 kW + Midea, 16 kWh…"><select id="bf"><option value="">Tất cả thương hiệu</option></select><select id="tf"><option value="">Tất cả loại</option></select><select id="sf"><option value="">Tất cả tồn</option><option value="low">Tồn thấp ≤ 2</option><option value="zero">Hết hàng</option><option value="ok">Còn hàng</option></select><select id="invStatus"><option value="">Mọi trạng thái</option><option>Tồn kho</option><option>Sắp về</option><option>Mới về</option></select></div>
 <div class="mut" style="margin-bottom:12px">“Sắp về”: nằm trong phiếu nhập chờ hàng, chưa cộng tồn. “Mới về”: đã xác nhận nhận hàng trong vòng 1 tháng. Sau đó tự chuyển thành “Tồn kho”.</div>
 <p class="mut" style="margin:10px 0">Kỳ hiển thị: Tháng 6–12/2026</p>
 <div class="table" style="overflow:auto"><table style="min-width:1100px"><thead id="psiHead"></thead><tbody id="rows"></tbody></table></div></div></section>
@@ -95,7 +95,7 @@
 <section id="solar" class="page hidden"></section>
 <section class="page hidden" id="products">
 <div class="p-top"><div><span> MIDEA ENERGY</span><h1 id="p-title">Thư viện sản phẩm</h1></div>
-<label class="p-search"><i></i><input id="p-query" type="search" placeholder="Tìm model, công suất, tài liệu…" aria-label="Tìm sản phẩm và tài liệu"></label></div>
+<div class="search-box"><label class="p-search"><i></i><input id="p-query" type="search" placeholder="Tìm model, công suất, tài liệu…" aria-label="Tìm sản phẩm và tài liệu" aria-describedby="p-hint"></label><small id="p-hint">6kW + Midea · 16kWh · CTL = Catalogue</small></div></div>
 <div id="p-segments" role="group" aria-label="Phân khúc sản phẩm"><button data-segment="home">Dân dụng</button><button data-segment="ci">C&amp;I</button></div><div id="p-tabs"></div><div id="learn-root" hidden></div>
 <div class="p-cover"><div><strong id="p-hero">Điện mặt trời dân dụng</strong><div id="p-caption"></div></div></div>
 <div class="p-controls"><div id="p-groups"></div><select id="p-brand" aria-label="Thương hiệu"><option>Tất cả thương hiệu</option><option>Midea</option><option>Hiconics</option></select></div>
@@ -197,6 +197,34 @@ const initial=[{"model": "MEI-HT10H-AIO", "brand": "Midea", "type": "All in one 
 function warehouseCode(value){
  const m=String(value).trim().match(/^M-H(8|10|12|14)L$/i);
  return m?'M-HT'+m[1]+'L':value;
+}
+// A rating is a model attribute. Never infer a size from a family range or MPPT spec.
+function searchParts(value){
+ const clean=s=>s.toLowerCase().normalize('NFD').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
+ const words=[],ratings=[],brands=[];
+ let doc=0;
+ const docs={ctl:1,catalogue:1,catalog:1,ds:2,datasheet:2,manual:3};
+ for(const raw of value.trim().replace(/(\d)\s+(kw)/ig,'$1$2').split(/[+\s]+/)){
+  const m=raw.match(/^(\d+(?:[.,]\d+)?)(kwh?)$/i),token=clean(warehouseCode(raw));
+  if(m)ratings.push([Number(m[1].replace(',','.')),m[2].toLowerCase()]);
+  else if(Object.hasOwn(docs,token))doc=docs[token];
+  else if(['midea','hiconics','clou','chilwee'].includes(token))brands.push(token);
+  else if(token)words.push(token);
+ }
+ return {ratings,doc,brands,match:text=>words.every(w=>clean(text).includes(w)),brand:b=>brands.every(t=>clean(String(b||""))===t)};
+}
+function matchesRating(model,g,ratings){
+ if(!ratings.length)return true;
+ const code=String(model).toUpperCase();
+ const power=code.match(/^(?:M(?:EI2?)?-(?:HS|HT|EOS)|M(?:H)?-HYIV|HEC2-[ST])(\d+(?:\.\d+)?)/)||code.match(/-EVCG?-(\d+)-/);
+ const storage=code.match(/-(?:BATS?-?|B)(\d+(?:\.\d+)?)/);
+ const values={kw:power?+power[1]:null,kwh:storage?+storage[1]:null};
+ if(g.segment==='ci'){
+  for(const m of g.info.matchAll(/([\d.,]+)\s*(kwh?)\b/ig)){
+   if(!/[–-]/.test(g.info[m.index-1]||''))values[m[2].toLowerCase()]=Number(m[1].replace(/\.(?=\d{3}$)/,'').replace(',','.'));
+  }
+ }
+ return ratings.every(([n,u])=>values[u]===n);
 }
 function normalizeModels(rows){
  for(const row of rows)row.model=warehouseCode(row.model);
@@ -479,12 +507,12 @@ function editIncoming(model){
  statusMeta[model]={...(statusMeta[model]||{}),incoming:n};persistStatus();renderInv();
 }
 function renderInv(){
- const q=warehouseCode(E('search').value).toLowerCase(),b=E('bf').value,t=E('tf').value,f=E('sf').value,status=E('invStatus').value;
+ const query=searchParts(E('search').value),b=E('bf').value,t=E('tf').value,f=E('sf').value,status=E('invStatus').value;
  const keys=monthKeys();
  E('psiHead').innerHTML=psiHeader(keys);
 
 
- const a=P.filter(p=>{const n=st(p),ps=inventoryStatus(p);return(!q||p.model.toLowerCase().includes(q))&&(!b||p.brand===b)&&(!t||p.type===t)&&(!f||(f==='low'&&n<=2)||(f==='zero'&&n===0)||(f==='ok'&&n>0))&&(!status||ps===status)});
+ const a=P.filter(p=>{const n=st(p),ps=inventoryStatus(p);return query.brand(p.brand)&&query.match([p.model,p.brand,p.type].join(' '))&&matchesRating(p.model,p,query.ratings)&&(!b||p.brand===b)&&(!t||p.type===t)&&(!f||(f==='low'&&n<=2)||(f==='zero'&&n===0)||(f==='ok'&&n>0))&&(!status||ps===status)});
  E('rows').innerHTML=a.map(p=>{
   const stat=inventoryStatus(p),vals=keys.map(k=>{const x=psiAt(p,k);return '<td class="numcell">'+(x.i===null?'—':x.p)+'</td><td class="numcell">'+(x.i===null?'—':x.s)+'</td><td class="numcell" style="background:rgba(8,120,189,.06);font-weight:700">'+(x.i===null?'—':x.i)+'</td>'}).join('');
   return '<tr><td><b>'+esc(p.model)+'</b></td><td>'+esc(p.brand)+'</td><td>'+esc(p.type)+'</td><td><span class="badge '+(stat==='Mới về'?'green':stat==='Sắp về'?'amber':'midea')+'">'+stat+'</span></td><td class="numcell">'+p.opening+'</td>'+vals+'<td class="numcell">'+(pendingQty(p.model)+Number((statusMeta[p.model]||{}).incoming||0))+'</td></tr>';
@@ -693,4 +721,4 @@ window.ensureWarehouse=function ensureWarehouse(){
  poSetDate();renderPO();render();
  warehouseInitialized=true;
 };
-</script><script src="products/library.js?v=32a"></script></body></html>
+</script><script src="products/library.js?v=32b"></script></body></html>

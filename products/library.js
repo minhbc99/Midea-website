@@ -172,7 +172,7 @@ const stockFor=g=>{
 };
 const available=n=>Number.isFinite(n)&&n>0;
 function badge(g){
- const rows=stockFor(g),exact=rows.find(([m])=>m.toLowerCase()===q.value.trim().toLowerCase());
+ const rows=stockFor(g),exact=rows.find(([m])=>m.toLowerCase()===warehouseCode(q.value.trim()).toLowerCase());
  const total=(exact?[exact]:rows).reduce((a,[,n])=>a+(available(n)?n:0),0);
  return total?'<span class="qty">'+(exact?esc(exact[0])+' · ':'')+'Tồn kho: '+total+'</span>':'';
 }
@@ -205,25 +205,28 @@ function render(){
  brand.hidden=!isP;
  const chips=el('groups');chips.hidden=!hasGroup;
  chips.innerHTML=(isP&&segment==='ci'?['','Tủ BESS','Container BESS','Trụ sạc',...(data.groups.some(g=>g.segment==='ci'&&g.group==='Inverter')?['Inverter']:[])]:['','Inverter','All-in-One','Pin lưu trữ','Trụ sạc','Phụ kiện']).map(k=>'<button data-group="'+k+'" aria-pressed="'+(filter===k)+'">'+(k||'Tất cả')+'</button>').join('');
- const words=warehouseCode(q.value.trim()).trim().replace(/(\d)\s+(kw)/ig,'$1$2').split(/\s+/);
- const match=t=>words.every(w=>{
-  const unit=w.match(/^(\d+(?:[.,]\d+)?)(kwh?)$/i);
-  if(!unit)return norm(t).includes(norm(w));
-  const amount=Number(unit[1].replace(',','.'));
-  return [...t.matchAll(/((?:\d+(?:[.,]\d+)?\s*\/\s*)*\d+(?:[.,]\d+)?)\s*(kwh?)\b/ig)].some(m=>m[2].toLowerCase()===unit[2].toLowerCase()&&m[1].split('/').some(n=>Number(n.replace(',','.'))===amount));
- });
+ const query=searchParts(q.value),{ratings,match}=query;
+ let matchedModels=0;
  let cards=[],used=new Set(),lastBrand;
  const doc=(name,tag,id,g,key)=>{if(!id||used.has(id))return;used.add(id);cards.push('<a class="p-doc'+(key?' catalogue-card':'')+'" href="'+drive(id)+'" target="_blank" rel="noopener">'+(key?book(key):g?pic(g):svg('file'))+'<div><b>'+esc(name)+'</b><span>'+esc(tag)+'</span></div>'+svg('arrow')+'</a>')};
  list=[];
+ const knownCodes=new Set(data.groups.flatMap(g=>g.models));
  const groups=[...data.groups,...(all?localGroups():[])].sort((a,b)=>brandRank(a)-brandRank(b));
- for(const g of groups){
+ for(let g of groups){
   const label=g.brand||'Hiconics';
   if(hasGroup&&filter&&g.group!==filter||isP&&segmentOf(g)!==segment||isP&&brand.selectedIndex&&label!==brand.value)continue;
-  const ratings=g.brand?P.filter(p=>p.brand===g.brand&&g.models.includes(p.model)).map(p=>['kW','kWh'].map(u=>capacityOf(p,u)?capacityOf(p,u)+' '+u:'').join(' ')):[];
-  const general=[label,g.name,g.info,g.group,cabinetNote(g),...g.models,...g.specs.flat(),...ratings].join(' ');
+  if(!query.brand(label))continue;
+  if(ratings.length){
+   // Do not advertise a warehouse-only alias under another brand's verified profile.
+   const models=g.models.filter(m=>(g.id!=null||!knownCodes.has(m))&&matchesRating(m,g,ratings));
+   if(!models.length)continue;
+   g={...g,models};
+  }
+  const general=[label,g.name,g.info,g.group,cabinetNote(g),...g.models,...g.specs.flat()].join(' ');
   if(all&&match(general)){
+   matchedModels+=g.models.length;
    const i=list.push(g)-1;
-   cards.push('<button class="p-card"'+(lastBrand&&lastBrand!==label?' style="grid-column-start:1"':'')+' data-i="'+i+'"><div class="p-img"><small>'+esc(g.group)+'</small>'+pic(g,i>2)+'</div><div class="p-meta"><span>'+esc(label)+' · '+(g.models.length?g.models.length+' model':'Phụ kiện')+'</span><b>'+esc(g.name)+'</b>'+esc(g.info)+cabinetLabel(g)+badge(g)+'<i>'+svg('arrow')+'</i></div></button>');
+   cards.push('<button class="p-card"'+(lastBrand&&lastBrand!==label?' style="grid-column-start:1"':'')+' data-i="'+i+'"><div class="p-img"><small>'+esc(g.group)+'</small>'+pic(g,i>2)+'</div><div class="p-meta"><span>'+esc(label)+' · '+(g.models.length?g.models.length+' model':'Phụ kiện')+'</span><b>'+esc(g.name)+'</b>'+(ratings.length?'<strong class="hit-model">'+g.models.map(esc).join('<br>')+'</strong>':'')+esc(g.info)+cabinetLabel(g)+badge(g)+'<i>'+svg('arrow')+'</i></div></button>');
    lastBrand=label;
   }else if(isP&&!all){
    for(const [k,title,id] of g.docs)if(k===kind&&match(general+' '+title+' '+data.files[id][0]))doc(k==='Catalogue'?title:(id===7?'Hiconics · MH-BAT 5 kWh · HP / HPE':id===585?'Midea · MEBC2-B5H / B5H-AIO-G':g.name+' · '+g.info),k==='Catalogue'?'Catalogue · PDF':label+' · '+title,data.files[id][1],g,k==='Catalogue'?id:null);
@@ -231,8 +234,8 @@ function render(){
   else if(page==='training'&&mode===2&&match(general))for(const [,title,id] of g.docs)if(/lắp đặt|Hướng dẫn nhanh/.test(title))doc(g.name+' · '+g.info,title,data.files[id][1],g);
  }
  const more=isM?[[],[['Midea PowerNexus','MP4','v10'],['Midea OMNI X','MP4','v7'],['Chilwee · Nhà máy','Tiếng Việt · MP4','v5'],['CLOU · Nhà máy','Tiếng Việt · MP4','v6'],['PowerInfi','MP4','v0'],['PowerX1','MP4','v1']],[['Midea iEasyEnergy','EN · PDF',526],['All-in-One RESS','EN · PDF',12],['All-in-One RESS','FR · PDF',13],['PowerX1','EN · PDF',16],['Standalone RESS','EN · PDF',15],['Standalone RESS','FR · PDF',17]]]:page==='training'?[[['Hiconics PowerInfi G2 · 3–8 kW','Tiếng Việt · PPTX · 30 slide',805],['Midea PowerNexus','EN · PDF',590],['Midea OMNI X','EN · PDF',566],['PowerInfi','PDF',10],['PowerInfi','PPTX',11],['PowerX1','PDF',14],['HiEco','FR · PDF',36]],[['Midea PowerNexus','Bản rút gọn · MP4','v8'],['Midea PowerNexus','Bản đầy đủ · MP4','v9'],['PowerInfi All-in-One','MP4','v2'],['PowerX1 HV · 3 pha','MP4','v3'],['PowerX1 LV · 1 pha','MP4','v4']],[]]:null;
- if(more)for(const [name,t,id] of more[mode])if(match(name+' '+t))doc(name,t,typeof id==='number'?data.files[id][1]:data.videos[+id.slice(1)]);
- el('count').textContent=cards.length+(all?' nhóm sản phẩm · Tồn theo nhóm, chọn thẻ để xem từng mã':isM&&!mode?' nhóm sản phẩm · Chọn ảnh để mở bản gốc trên Drive':' tài liệu');
+ if(more)for(const [name,t,id] of more[mode])if(query.brands.every(b=>norm(name).includes(b))&&(!ratings.length||ratings.every(([n,u])=>new RegExp('(^|[^0-9.,–-])'+String(n).replace('.','[.,]')+'\\s*'+u+'\\b','i').test(name+' '+t)))&&match(name+' '+t))doc(name,t,typeof id==='number'?data.files[id][1]:data.videos[+id.slice(1)]);
+ el('count').textContent=all&&ratings.length?matchedModels+' model phù hợp · Tồn kho theo mã tìm được':cards.length+(all?' nhóm sản phẩm · Tồn theo nhóm, chọn thẻ để xem từng mã':isM&&!mode?' nhóm sản phẩm · Chọn ảnh để mở bản gốc trên Drive':' tài liệu');
  grid.innerHTML=cards.join('')||(isP&&mode===2&&brand.value==='Hiconics'&&!q.value?'<div class="p-empty">Chưa có datasheet rời của Hiconics. Anh/chị có thể xem thông số trong mục Catalogue.</div>':'')||(isP&&segment==='ci'&&brand.value==='KE Energy'&&!data.groups.some(g=>g.brand==='KE Energy')?'<div class="p-empty">KE Energy · Chưa có hồ sơ sản phẩm được xác minh.</div>':'')||'<div class="p-empty">Không có kết quả phù hợp. <button id="p-clear">Xóa bộ lọc</button></div>';
 }
 async function loadSection(id, name){
@@ -268,12 +271,14 @@ function header(){
  const keys={products:['cube','book','sheet','file'],mkt:['image','play','book'],training:['lesson','play','file']};
  const learning=page==='training'&&mode===-1;
  $('#learn-root').hidden=!learning;
- for(const node of [$('.p-search'),$('.p-cover'),$('.p-controls'),el('count'),grid])node.hidden=learning;
+ el('hint').hidden=page!=='products';
+ for(const node of [$('.search-box'),$('.p-cover'),$('.p-controls'),el('count'),grid])node.hidden=learning;
  if(learning)loadSection('learn-root','learn');
  el('tabs').innerHTML=(page==='training'?'<button data-mode="-1" aria-pressed="'+learning+'"><i>'+svg('book')+'</i>Cơ bản</button>':'')+modes[page].map((s,i)=>'<button data-mode="'+i+'" aria-pressed="'+(mode===i)+'"><i>'+svg(keys[page][i])+'</i>'+s+'</button>').join('');
  render();
 }
 function route(){
+ previousMode=null;
  const next=location.hash.slice(1);
  page=['products','mkt','training','warehouse','solar'].includes(next)?next:'products';
  const kho=page==='warehouse';
@@ -299,15 +304,26 @@ async function sync(){
  }catch{if(!data)grid.innerHTML='<div class="p-empty">Chưa tải được hồ sơ. <button id="p-retry">Thử lại</button></div>'}
  finally{busy=false}
 }
-el('tabs').onclick=e=>{const b=e.target.closest('button');if(b){mode=+b.dataset.mode;filter='';header()}};
+el('tabs').onclick=e=>{const b=e.target.closest('button');if(b){if(previousMode!==null)q.value='';previousMode=null;mode=+b.dataset.mode;filter='';header()}};
 el('groups').onclick=e=>{if(e.target.matches('button')){filter=e.target.dataset.group;render()}};
-grid.onclick=e=>{const b=e.target.closest('[data-i]');if(b)details(list[b.dataset.i]);if(e.target.id==='p-clear'){filter=q.value='';brand.selectedIndex=0;header()}if(e.target.id==='p-retry')sync()};
+grid.onclick=e=>{const b=e.target.closest('[data-i]');if(b)details(list[b.dataset.i]);if(e.target.id==='p-clear'){mode=previousMode??mode;previousMode=null;filter=q.value='';brand.selectedIndex=0;header()}if(e.target.id==='p-retry')sync()};
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-q.oninput=render;
+let previousMode=null;
+q.oninput=()=>{
+ if(page==='products'){
+  const query=searchParts(q.value),{doc}=query;
+  if(query.brands.length&&brand.value&&!query.brand(brand.value)){brand.selectedIndex=0;header()}
+  if(doc){
+   previousMode??=mode;mode=doc;filter='';header();return;
+  }
+  if(previousMode!==null){mode=previousMode;previousMode=null;header();return}
+ }
+ render();
+};
  brand.onchange=()=>{filter='';header()};
  el('segments').onclick=e=>{
   const b=e.target.closest('[data-segment]');if(!b||segment===b.dataset.segment)return;
-  segment=b.dataset.segment;filter=q.value='';brand.selectedIndex=0;mode=0;header()
+  previousMode=null;segment=b.dataset.segment;filter=q.value='';brand.selectedIndex=0;mode=0;header()
  };
 
 window.addEventListener('storage',e=>{
