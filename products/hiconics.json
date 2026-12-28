@@ -2101,6 +2101,457 @@
    ],
    "images": [],
    "segment": "ci"
+  },
+  {
+   "id": 301,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Inverter",
+   "name": "KE-GT20KTL4",
+   "info": "20 kW · Hòa lưới",
+   "models": [
+    "KE-GT20KTL4"
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "20 kW"
+    ],
+    [
+     "Số MPPT",
+     "2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 302,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Inverter",
+   "name": "KE-GT25KTL4",
+   "info": "25 kW · Hòa lưới",
+   "models": [
+    "KE-GT25KTL4"
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "25 kW"
+    ],
+    [
+     "Số MPPT",
+     "2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 303,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Inverter",
+   "name": "KE-GT40KTL4",
+   "info": "40 kW · Hòa lưới",
+   "models": [
+    "KE-GT40KTL4"
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "40 kW"
+    ],
+    [
+     "Số MPPT",
+     "4"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 304,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Inverter",
+   "name": "KE-GT60KTL4",
+   "info": "60 kW · Hòa lưới",
+   "models": [
+    "KE-GT60KTL4"
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "60 kW"
+    ],
+    [
+     "Số MPPT",
+     "3"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 305,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Inverter",
+   "name": "KE-GT100KTL4",
+   "info": "100 kW · Hòa lưới",
+   "models": [
+    "KE-GT100KTL4"
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "100 kW"
+    ],
+    [
+     "Số MPPT",
+     "8"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP66"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 306,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Inverter",
+   "name": "KE-GT110KTL4",
+   "info": "110 kW · Hòa lưới",
+   "models": [
+    "KE-GT110KTL4"
+   ],
+   "specs": [
+    [
+     "Công suất AC",
+     "110 kW"
+    ],
+    [
+     "Số MPPT",
+     "8"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP67"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 311,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "KE-60-L200V",
+   "info": "60 kW · DC tích hợp",
+   "models": [
+    "KE-60-L200V"
+   ],
+   "specs": [
+    [
+     "Công suất",
+     "60 kW"
+    ],
+    [
+     "Cổng sạc",
+     "2 súng CCS2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP55"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 312,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "KE-80-L250V",
+   "info": "80 kW · DC tích hợp",
+   "models": [
+    "KE-80-L250V"
+   ],
+   "specs": [
+    [
+     "Công suất",
+     "80 kW"
+    ],
+    [
+     "Cổng sạc",
+     "2 súng CCS2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP55"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 313,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "KE-120-L250V",
+   "info": "120 kW · DC tích hợp",
+   "models": [
+    "KE-120-L250V"
+   ],
+   "specs": [
+    [
+     "Công suất",
+     "120 kW"
+    ],
+    [
+     "Cổng sạc",
+     "2 súng CCS2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP55"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 314,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "KE-240-L250V",
+   "info": "240 kW · DC tích hợp",
+   "models": [
+    "KE-240-L250V"
+   ],
+   "specs": [
+    [
+     "Công suất",
+     "240 kW"
+    ],
+    [
+     "Cổng sạc",
+     "2 súng CCS2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP55"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 315,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "KE-480-L400V",
+   "info": "480 kW · DC tích hợp",
+   "models": [
+    "KE-480-L400V"
+   ],
+   "specs": [
+    [
+     "Công suất",
+     "480 kW"
+    ],
+    [
+     "Cổng sạc",
+     "2 súng CCS2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP55"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 320,
+   "brand": "KE Energy",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "KE-6720 Series",
+   "info": "30–180 kW · Sạc nhanh DC",
+   "models": [
+    "KE-6720"
+   ],
+   "specs": [
+    [
+     "Công suất",
+     "30 / 60 / 120 / 180 kW"
+    ],
+    [
+     "Cổng sạc",
+     "CCS2"
+    ],
+    [
+     "Điện áp đầu ra",
+     "200–1.000 V DC"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP55"
+    ]
+   ],
+   "docs": [
+    [
+     "Datasheet",
+     "KE-6720 · EN · 2 trang",
+     801
+    ]
+   ],
+   "images": []
+  },
+  {
+   "id": 216,
+   "brand": "Chilwee",
+   "segment": "ci",
+   "group": "Tủ BESS",
+   "name": "ESSA C241 Liquid",
+   "info": "100 kW · 241 kWh · Làm mát chất lỏng",
+   "models": [
+    "ESSA-C241/0.5P-Liquid"
+   ],
+   "specs": [
+    [
+     "Bảo vệ",
+     "IP55"
+    ]
+   ],
+   "docs": [
+    [
+     "Catalogue",
+     "Chilwee BESS · EN · 6 trang · 20/08/2026",
+     800
+    ]
+   ],
+   "images": []
+  },
+  {
+   "id": 217,
+   "brand": "Chilwee",
+   "segment": "ci",
+   "group": "Tủ BESS",
+   "name": "ESSB 160",
+   "info": "80 kW · 160 kWh · Làm mát không khí",
+   "models": [
+    "ESSB-160/0.5P-Air"
+   ],
+   "specs": [
+    [
+     "Công suất",
+     "80 kW"
+    ],
+    [
+     "Dung lượng",
+     "160 kWh"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 221,
+   "brand": "Chilwee",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "DC180kW-4",
+   "info": "180 kW · Sạc DC",
+   "models": [
+    "DC180kW-4"
+   ],
+   "specs": [
+    [
+     "Cổng sạc",
+     "4 súng CCS2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP54"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 222,
+   "brand": "Chilwee",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "DC180kW-3",
+   "info": "180 kW · Sạc DC",
+   "models": [
+    "DC180kW-3"
+   ],
+   "specs": [
+    [
+     "Cổng sạc",
+     "3 súng CCS2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP54"
+    ]
+   ],
+   "docs": [],
+   "images": []
+  },
+  {
+   "id": 223,
+   "brand": "Chilwee",
+   "segment": "ci",
+   "group": "Trụ sạc",
+   "name": "DC360kW-4",
+   "info": "360 kW · Sạc DC",
+   "models": [
+    "DC360kW-4"
+   ],
+   "specs": [
+    [
+     "Cổng sạc",
+     "4 súng CCS2"
+    ],
+    [
+     "Cấp bảo vệ",
+     "IP54"
+    ]
+   ],
+   "docs": [],
+   "images": []
   }
  ],
  "files": {
@@ -2491,6 +2942,18 @@
   "712": [
    "CLOU Aqua E233 C&I BESS Brochure.pdf",
    "1mn5Dl9IHVYm3knJcPV8vXcrgGJOb_xAZ"
+  ],
+  "800": [
+   "02. Catalogue_C&I_Chilwee_20260820.pdf",
+   "1B6PLSsRtPk6HxAFgnjGevQWBBLyY9X2v"
+  ],
+  "801": [
+   "KE-6720 30-180kW All-in-one DC Charger_202605_1.pdf",
+   "1tSnLmjpUsDmd8uk0WkhKF-_ZhKIOT01G"
+  ],
+  "805": [
+   "Hướng dẫn vận hành & lắp đặt Hiconics PowerInfi.pptx",
+   "1Sn8Xcex0HJGlROUWcFP3cDnCNAFLvs_t"
   ]
  },
  "videos": [

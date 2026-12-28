@@ -23,6 +23,10 @@ const external=(id,label)=>'<a target="_blank" rel="noopener" href="'+drive(id)+
 let data,page,mode=0,filter='',list=[],raw='',busy=false;
 function pic(g,lazy=true){
  const fallback=svg(/Pin|BESS/.test(g.group)?'battery':'cube');
+ if(g.segment==='ci'&&(!g.docs.length||g.brand==='KE Energy')){
+  const shape=g.group==='Trụ sạc'?'M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M3 21h14M8 6h4v3H8zM11 12l-2 3h2l-2 3M15 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V7l-2-2M19 5v4h2':g.group==='Inverter'?'M4 4h16v15H4zM7 11q2.5-6 5 0t5 0M8 19v2m4-2v2m4-2v2':'M5 2h14v20H5zM8 5h8M8 8h8M13 11l-3 4h3l-2 4';
+  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="'+shape+'"/></svg>';
+ }
  const src=g.brand&&g.images.length?'https://lh3.googleusercontent.com/d/'+g.images[0]+'=w320':g.brand&&g.docs.length?'https://lh3.googleusercontent.com/d/'+data.files[g.docs[0][2]][1]+'=w240':g.images.length?'products/thumb/'+g.id+'.webp':'';
  return src?'<img '+(lazy?'loading="lazy"':'')+' decoding="async" referrerpolicy="no-referrer" alt="" src="'+src+'">':fallback;
 }
@@ -70,7 +74,7 @@ function render(){
  const isP=page==='products',isM=page==='mkt',all=isP&&!mode,kind=modes[page][mode],hasGroup=isP||(isM&&!mode);
  brand.hidden=!isP;
  const chips=el('groups');chips.hidden=!hasGroup;
- chips.innerHTML=(isP&&segment==='ci'?['','Tủ BESS','Container BESS',...(data.groups.some(g=>g.segment==='ci'&&g.group==='Inverter')?['Inverter']:[])]:['','Inverter','All-in-One','Pin lưu trữ','Trụ sạc','Phụ kiện']).map(k=>'<button data-group="'+k+'" aria-pressed="'+(filter===k)+'">'+(k||'Tất cả')+'</button>').join('');
+ chips.innerHTML=(isP&&segment==='ci'?['','Tủ BESS','Container BESS','Trụ sạc',...(data.groups.some(g=>g.segment==='ci'&&g.group==='Inverter')?['Inverter']:[])]:['','Inverter','All-in-One','Pin lưu trữ','Trụ sạc','Phụ kiện']).map(k=>'<button data-group="'+k+'" aria-pressed="'+(filter===k)+'">'+(k||'Tất cả')+'</button>').join('');
  const words=q.value.trim().replace(/(\d)\s+(kw)/ig,'$1$2').split(/\s+/);
  const match=t=>words.every(w=>{
   const unit=w.match(/^(\d+(?:[.,]\d+)?)(kwh?)$/i);
@@ -94,7 +98,7 @@ function render(){
   }else if(isM&&!mode&&match(general))g.images.forEach((id,i)=>doc(g.name+' · '+g.info,'Ảnh gốc '+(i+1),id,g));
   else if(page==='training'&&mode===2&&match(general))for(const [,title,id] of g.docs)if(/lắp đặt|Hướng dẫn nhanh/.test(title))doc(g.name+' · '+g.info,title,data.files[id][1],g);
  }
- const more=isM?[[],[['Midea PowerNexus','MP4','v10'],['Midea OMNI X','MP4','v7'],['Chilwee · Nhà máy','Tiếng Việt · MP4','v5'],['CLOU · Nhà máy','Tiếng Việt · MP4','v6'],['PowerInfi','MP4','v0'],['PowerX1','MP4','v1']],[['Midea iEasyEnergy','EN · PDF',526],['All-in-One RESS','EN · PDF',12],['All-in-One RESS','FR · PDF',13],['PowerX1','EN · PDF',16],['Standalone RESS','EN · PDF',15],['Standalone RESS','FR · PDF',17]]]:page==='training'?[[['Midea PowerNexus','EN · PDF',590],['Midea OMNI X','EN · PDF',566],['PowerInfi','PDF',10],['PowerInfi','PPTX',11],['PowerX1','PDF',14],['HiEco','FR · PDF',36]],[['Midea PowerNexus','Bản rút gọn · MP4','v8'],['Midea PowerNexus','Bản đầy đủ · MP4','v9'],['PowerInfi All-in-One','MP4','v2'],['PowerX1 HV · 3 pha','MP4','v3'],['PowerX1 LV · 1 pha','MP4','v4']],[]]:null;
+ const more=isM?[[],[['Midea PowerNexus','MP4','v10'],['Midea OMNI X','MP4','v7'],['Chilwee · Nhà máy','Tiếng Việt · MP4','v5'],['CLOU · Nhà máy','Tiếng Việt · MP4','v6'],['PowerInfi','MP4','v0'],['PowerX1','MP4','v1']],[['Midea iEasyEnergy','EN · PDF',526],['All-in-One RESS','EN · PDF',12],['All-in-One RESS','FR · PDF',13],['PowerX1','EN · PDF',16],['Standalone RESS','EN · PDF',15],['Standalone RESS','FR · PDF',17]]]:page==='training'?[[['Hiconics PowerInfi G2 · 3–8 kW','Tiếng Việt · PPTX · 30 slide',805],['Midea PowerNexus','EN · PDF',590],['Midea OMNI X','EN · PDF',566],['PowerInfi','PDF',10],['PowerInfi','PPTX',11],['PowerX1','PDF',14],['HiEco','FR · PDF',36]],[['Midea PowerNexus','Bản rút gọn · MP4','v8'],['Midea PowerNexus','Bản đầy đủ · MP4','v9'],['PowerInfi All-in-One','MP4','v2'],['PowerX1 HV · 3 pha','MP4','v3'],['PowerX1 LV · 1 pha','MP4','v4']],[]]:null;
  if(more)for(const [name,t,id] of more[mode])if(match(name+' '+t))doc(name,t,typeof id==='number'?data.files[id][1]:data.videos[+id.slice(1)]);
  el('count').textContent=cards.length+(all?' nhóm sản phẩm · Tồn theo nhóm, chọn thẻ để xem từng mã':' tài liệu');
  grid.innerHTML=cards.join('')||(isP&&mode===2&&brand.value==='Hiconics'&&!q.value?'<div class="p-empty">Chưa có datasheet rời của Hiconics. Anh/chị có thể xem thông số trong mục Catalogue.</div>':'')||(isP&&segment==='ci'&&brand.value==='KE Energy'&&!data.groups.some(g=>g.brand==='KE Energy')?'<div class="p-empty">KE Energy · Chưa có hồ sơ sản phẩm được xác minh.</div>':'')||'<div class="p-empty">Không có kết quả phù hợp. <button id="p-clear">Xóa bộ lọc</button></div>';
