@@ -142,6 +142,11 @@
      501
     ],
     [
+     "Catalogue",
+     "Hiconics PowerX1 · EN · 13 trang",
+     34
+    ],
+    [
      "Manual",
      "Hướng dẫn sử dụng · EN · 45 trang",
      28
@@ -361,6 +366,11 @@
      "Catalogue",
      "Hiconics PowerX1 · Tiếng Việt · 14 trang",
      501
+    ],
+    [
+     "Catalogue",
+     "Hiconics PowerX1 · EN · 13 trang",
+     34
     ],
     [
      "Manual",
@@ -761,25 +771,6 @@
      "Manual",
      "Hướng dẫn nhanh · EN · 2 trang",
      22
-    ]
-   ],
-   "specs": [],
-   "images": []
-  },
-  {
-   "id": 41,
-   "name": "Pin lưu trữ LC",
-   "info": "16 kWh · LV",
-   "group": "Pin lưu trữ",
-   "models": [
-    "MH-BAT16.0-LC",
-    "MH-BAT16.0-LC-Pro"
-   ],
-   "docs": [
-    [
-     "Catalogue",
-     "Hiconics PowerX1 · EN · 13 trang",
-     34
     ]
    ],
    "specs": [],

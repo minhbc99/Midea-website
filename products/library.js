@@ -244,8 +244,8 @@ async function loadSection(id, name){
  root.dataset.started='1';root.textContent='Đang tải…';
  try{
   const style=document.createElement('link');
-  style.rel='stylesheet';style.href='products/'+name+'.css?v=32a';document.head.append(style);
-  const module=await import('./'+name+'.js?v=32a');
+  style.rel='stylesheet';style.href='products/'+name+'.css?v=33c';document.head.append(style);
+  const module=await import('./'+name+'.js?v=33c');
   root.replaceChildren();
   module.mount(root,{pic,stockFor,getData:()=>data,models:()=>P,openProfile:g=>{if(g)details(g)}});
  }catch(err){

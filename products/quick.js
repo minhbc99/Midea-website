@@ -1,6 +1,6 @@
-import {choose,controls,capacity,bind,savePDF} from './kits.js?v=32a';
-import {regions} from './regions.js?v=32a';
-import {estimate,area,roofs,types} from './estimate.js?v=32a';
+import {choose,controls,capacity,bind,savePDF} from './kits.js?v=33c';
+import {regions} from './regions.js?v=33c';
+import {estimate,area,roofs,types} from './estimate.js?v=33c';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),cash=n=>fmt(n,0)+' đ';
 const btn=(a,t,c='')=>`<button type="button" data-q="${a}" class="${c}">${t}</button>`;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
@@ -42,7 +42,8 @@ export function report(x,r,kit){
  'Cần khảo sát mái, tải và thiết bị trước khi chốt. Đây không phải báo giá.'].filter(Boolean);
  const years=Math.min(25,Math.max(12,Math.ceil((r.payback[1]||0)+2)));
  const curve=Array.from({length:years+1},(_,i)=>r.growth(i)/1e6);
- return {kit,rows,notes,curve,avg,top:Math.max(1,avg,...curve),headline:cash(r.savings)+'/tháng',percent:fmt(r.savings/x.bill*100,0)+'%'};
+ const site={place:regions[x.i][0],sun:x.sun,pr:80,phase:x.phase,roof:x.roof,area:r.kw*area[x.kind],daily:r.daily,day:100-x.night,energy:r.generation,battery:r.battery,purpose:types[x.type]+' · '+roofs[x.kind],clipped:r.clipped};
+ return {site,kit,rows,notes,curve,avg,top:Math.max(1,avg,...curve),headline:cash(r.savings)+'/tháng',percent:fmt(r.savings/x.bill*100,0)+'%'};
 }
 function chart({curve,avg,top}){
  const y=v=>128-111*v/top,n=curve.length-1;
@@ -85,7 +86,7 @@ export function mount(root,ctx){
  body=`<h2>${regions[x.i][0]} · ${types[x.type]}</h2><p>${cash(x.bill)}/tháng · ${roofs[x.kind]} ${x.roof} m² · ${x.phase} pha</p>
  <div class="qgrid two">${[4,10,6,11].map(i=>`<div class="qstat">${rows[i][0]}<b>${rows[i][1]}</b></div>`).join('')}</div>
  ${controls(ctx,plan,r.maxPanels)}${line(rows[9])}${line(rows[12])}<p>${notes.join(' ')}</p>
- <div class="qrow">${btn('pdf','↓ Tải báo cáo PDF','go') }${btn('analysis','Phân tích chi tiết')}</div><p id="qstatus" role="status"></p>
+ <div class="qrow">${btn('pdf','↓ Tải PDF cấu hình','go') }${btn('analysis','Phân tích chi tiết')}</div><p id="qstatus" role="status"></p>
  <details id="qanalysis"><summary>Hoàn vốn & môi trường</summary>
  <p>Tiết kiệm lũy kế theo năm (triệu đồng). ${data.avg?'Đường cam là chi phí đầu tư trung bình.':''}</p>${chart(data)}
  ${line(rows[13])}${line(rows[14])}
@@ -124,16 +125,16 @@ export function mount(root,ctx){
  const [k,val]=a.split(':'),v=Number(val);
  if(k==='analysis'){$('#qanalysis').open=true;$('#qanalysis').scrollIntoView({block:'start'});return}
  if(k==='pdf'){
- await savePDF(data,$('#qstatus'));return;
+ await savePDF({kit:data.kit,site:data.site},$('#qstatus'));return;
  }
  if(k==='adv'){
- const {mount:advanced}=await import('./calculator.js?v=32a');
+ const {mount:advanced}=await import('./calculator.js?v=33c');
  w.hidden=true;adv.hidden=false;
  if(!$('#sc-input'))advanced($('#qbody'),ctx);
  if(step>0&&x.bill>0&&x.roof>0&&x.roof<=1e5){
  const r=estimate(x,edit),f=$('#sc-input');
  f.reset();
- for(const [name,value] of Object.entries({entry:'bill',bill:x.bill,rate:x.bill/r.month,wp:650,sun:x.sun,area:.65*area[x.kind],target:r.kw,day:100-x.night,phase:x.phase,roof:x.roof,storage:r.hybrid?'night':'none',reserve:0,quote:0}))f.elements[name].value=value;
+ for(const [name,value] of Object.entries({region:x.i,entry:'bill',bill:x.bill,rate:x.bill/r.month,wp:650,sun:x.sun,area:.65*area[x.kind],target:r.kw,day:100-x.night,phase:x.phase,roof:x.roof,storage:r.hybrid?'night':'none',reserve:0,quote:0}))f.elements[name].value=value;
  f.dispatchEvent(new Event('input',{bubbles:true}));
  }
  adv.scrollIntoView();return;

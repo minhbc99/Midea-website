@@ -1,5 +1,6 @@
-import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=32a';
-import {size,parse} from './sizing.js?v=32a';
+import {regions} from './regions.js?v=33c';
+import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=33c';
+import {size,parse} from './sizing.js?v=33c';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),money=n=>fmt(n,0)+' đ';
 export function mount(root,ctx){
  const $=s=>root.querySelector(s);
@@ -8,8 +9,9 @@ export function mount(root,ctx){
  root.innerHTML=`
  <div class="sc-top"><div><small>MIDEA ENERGY</small><h1>Tính Solar</h1></div><div class="sc-actions"><button id="sc-jump">Hỏi tư vấn</button><button id="sc-reset">Đặt lại ví dụ</button></div></div>
  <div class="sc-layout"><form id="sc-input" class="sc-box">
- <h2>Điện năng & mái nhà</h2><p>Điền số thực tế thay cho dữ liệu ví dụ. Kết quả tự cập nhật.</p>
+ <h2>Điện năng & mái nhà</h2><p>Chọn địa điểm để lấy giờ nắng tham khảo hoặc nhập giờ nắng trong phần điều kiện mái.</p>
  <div class="sc-fields">
+ <label>Địa điểm<select name="region"><option value="">Tự nhập giờ nắng</option>${regions.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select></label>
  ${select('entry','Dữ liệu đầu vào',{energy:'Điện năng',bill:'Tiền điện'})}
  ${number('energy','kWh / tháng',900,1,1000000)}
  ${number('bill','Hóa đơn (đ / tháng)',2700000,1,1e10)}
@@ -79,20 +81,10 @@ export function mount(root,ctx){
   const alt=other?.inv?'Phương án so sánh: '+summary(other)+(other.enough?' · Đủ hàng':' · Kiểm tra tồn kho'):'';
   const proposal=halt||[summary(kit),kit.warning,alt].filter(Boolean).join('\n');
   const kpi=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>';
-  const finance=!!r.cost,price=finance?fmt(r.cost,2)+' triệu đ':'Cần báo giá',years=finance&&r.years?fmt(r.years,2)+' năm':'Chưa tính';
-  const bill=r.daily*30*v.rate,percent=fmt(r.saving/bill*100,1)+'%';
+  const finance=!!r.cost;
   const purpose=r.backup?'Dự phòng '+fmt(v.load,2)+' kW × '+fmt(v.hours,2)+' giờ':r.shift?'Dùng điện ban đêm':'Dùng điện ban ngày';
-  const rows=[
-   ['Mục tiêu',purpose],['Điện tiêu thụ mỗi tháng',fmt(r.daily*30,1)+' kWh'],['Mái khả dụng',fmt(v.roof)+' m² · '+v.phase+' pha'],
-   ['Ban ngày / ban đêm',fmt(v.day)+'% / '+fmt(100-v.day)+'%'],['Công suất hệ thống',fmt(r.kw,3)+' kWp · '+r.count+' tấm × '+v.wp+' Wp'],
-   ['Diện tích dự kiến',fmt(r.count*v.area,2)+' m²'],['Cấu hình',kwh?'Hybrid + pin '+fmt(kwh,2)+' kWh':'Không pin'],['Inverter',kit.inv?.model||'Cần chọn riêng'],
-   ['Sản lượng dự kiến',fmt(r.gen*30)+' kWh/tháng'],['Hóa đơn trước / sau',money(bill)+' / '+money(Math.max(0,bill-r.saving))],
-   ['Mức đầu tư',price],['Hoàn vốn đơn giản',years],['Tiết kiệm năm đầu',money(r.saving*12)],['Điện tự dùng',fmt((r.used+r.stored)*30)+' kWh/tháng'],['Đơn giá bình quân',money(v.rate)+'/kWh']];
-  const notes=[warn,'Giờ nắng đỉnh '+v.sun+' h/ngày · Hiệu suất '+v.pr+'% · Tính theo tháng 30 ngày, không bán điện dư.',
-   r.backup?'Pin dành cho dự phòng, chưa tính vào mức tiết kiệm hằng ngày.':r.shift?'Điện dùng đêm giới hạn ở 88% dung lượng pin và 90% điện dư.':'Chỉ tính điện dùng trực tiếp.',
-   'Vốn theo dữ liệu nhập. Chưa tính suy giảm, bảo trì, thay pin và lãi vay.',
-   'Đây là ước tính sơ bộ. Cần khảo sát mái, tải và xác nhận cấu hình trước khi lắp.'];
-  state={r,v,proposal,warn,battery,halt,kit,pdf:{kit,rows,notes,headline:money(r.saving)+'/tháng',percent,curve:[],avg:0,top:1}};
+  const site={place:regions[v.region]?.[0]||'Theo giờ nắng tự nhập',sun:v.sun,pr:v.pr,phase:v.phase,roof:v.roof,area:r.count*v.area,daily:r.daily,day:v.day,energy:r.gen,battery:kwh,purpose,backup:r.backup,clipped:r.count<r.required};
+  state={r,v,proposal,warn,battery,halt,kit,pdf:{kit,site}};
   result.innerHTML=`<div class="sc-banner"><small>HỆ PV ĐỀ XUẤT SƠ BỘ</small><strong>${fmt(r.kw,3)} kWp</strong><div>${r.count} tấm × ${v.wp} Wp · ${fmt(r.count*v.area)} m² · ${v.phase} pha</div></div>
   <div class="sc-box"><div class="sc-kpis">
   ${kpi('Sản lượng / tháng',fmt(r.gen*30,0)+' kWh')}${kpi('Điện tự dùng / tháng',fmt((r.used+r.stored)*30,0)+' kWh')}
@@ -102,7 +94,7 @@ export function mount(root,ctx){
   ${r.count?controls(ctx,plan,r.max,false):'<p>'+halt+'</p>'}
   ${alt?'<p>'+alt+'</p>':''}
   <p>${purpose} · ${battery}</p>
-  ${r.count?'<button type="button" class="sc-pdf" id="sc-pdf">↓ Tải báo cáo PDF</button><p role="status" id="sc-status"></p>':''}
+  ${r.count?'<button type="button" class="sc-pdf" id="sc-pdf">↓ Tải PDF cấu hình</button><p role="status" id="sc-status"></p>':''}
   <p>Ước tính theo dữ liệu đã nhập. Cần khảo sát tải, mái và kiểm tra kỹ thuật trước khi lắp đặt.</p></div>`;
  }
  function say(text,user=false){
@@ -136,7 +128,11 @@ export function mount(root,ctx){
   if(r.shift&&p.reserve!==undefined&&!halt)response.push('Đã tính pin theo cả mức dùng đêm và dung lượng tối thiểu '+p.reserve+' kWh. Số lượng được làm tròn lên theo mô-đun.');
   say(response.join('\n')||'Em có thể tính theo kWh/tháng hoặc tiền điện, số pha, m² mái, % dùng ban ngày và thời gian dự phòng. Ví dụ “2 triệu, 1 pha, mái 40 m², không pin”.');
  }
- form.oninput=e=>{if(!['cost','bcost','quote'].includes(e.target.name))edit={};read()};form.onsubmit=e=>e.preventDefault();
+ form.oninput=e=>{
+  if(e.target===f.region&&f.region.value!=='')f.sun.value=regions[f.region.value][1];
+  if(e.target===f.region&&!f.region.value)$('#sc-assumptions').open=true;
+  if(e.target===f.sun)f.region.value='';
+  if(!['cost','bcost','quote'].includes(e.target.name))edit={};read()};form.onsubmit=e=>e.preventDefault();
  $('#sc-ask').onsubmit=e=>{e.preventDefault();const x=e.target.querySelector('input');if(x.value.trim())chat(x.value.trim());x.value=''};
  $('#sc-tips').onclick=e=>{if(e.target.matches('button'))chat(e.target.textContent)};
  $('#sc-jump').onclick=()=>{$('.sc-chat').scrollIntoView({block:'center'});$('#sc-ask input').focus({preventScroll:true})};
