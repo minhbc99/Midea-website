@@ -21,14 +21,26 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/đ/g,'d').replac
 const drive=id=>'https://drive.google.com/file/d/'+id+'/view';
 const external=(id,label)=>'<a target="_blank" rel="noopener" href="'+drive(id)+'">'+esc(label)+' ↗</a>';
 let data,page,mode=0,filter='',list=[],raw='',busy=false;
+const productSheets=[
+ ['midea-cutouts',4,[118,129,130,131,132,133,135,136,137,138,139,140,141,142,143,144,145,146,190]],
+ ['equipment',5,[40,41,42,201,202,203,204,211,212,213,214,215,216,217,221,301,303,304,305,311,320]]
+];
+// These rows share the same illustration in the manufacturer's lineup.
+const sharedPhoto={222:221,223:221,302:301,306:305,312:311,313:311,314:311,315:311};
 function pic(g,lazy=true){
- const fallback=svg(/Pin|BESS/.test(g.group)?'battery':'cube');
- if(g.segment==='ci'&&(!g.docs.length||g.brand==='KE Energy')){
-  const shape=g.group==='Trụ sạc'?'M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M3 21h14M8 6h4v3H8zM11 12l-2 3h2l-2 3M15 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V7l-2-2M19 5v4h2':g.group==='Inverter'?'M4 4h16v15H4zM7 11q2.5-6 5 0t5 0M8 19v2m4-2v2m4-2v2':'M5 2h14v20H5zM8 5h8M8 8h8M13 11l-3 4h3l-2 4';
-  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="'+shape+'"/></svg>';
+ for(const [sheet,rows,ids] of productSheets){
+  const i=ids.indexOf(sharedPhoto[g.id]||g.id);
+  if(i>=0)return '<span aria-hidden="true" class="unit-photo '+sheet+'" style="background-position:'+i%5*25+'% '+Math.floor(i/5)*100/(rows-1)+'%"></span>';
  }
- const src=g.brand&&g.images.length?'https://lh3.googleusercontent.com/d/'+g.images[0]+'=w320':g.brand&&g.docs.length?'https://lh3.googleusercontent.com/d/'+data.files[g.docs[0][2]][1]+'=w240':g.images.length?'products/thumb/'+g.id+'.webp':'';
- return src?'<img '+(lazy?'loading="lazy"':'')+' decoding="async" referrerpolicy="no-referrer" alt="" src="'+src+'">':fallback;
+ if(!g.brand&&g.images.length)return '<img '+(lazy?'loading="lazy"':'')+' decoding="async" alt="" src="products/thumb/'+g.id+'.webp">';
+ return svg(/Pin|BESS/.test(g.group)?'battery':'cube');
+}
+function book(key){
+ const i=[33,34,500,501,502,503,504,505,709,712].indexOf(key);
+ const wide=key===706||key===800;
+ if(!wide&&i<0)return svg('book');
+ const pos=wide?'':' style="background-position:'+i%5*25+'% '+Math.floor(i/5)*100+'%"';
+ return '<div class="shelf" aria-hidden="true"><div class="volume'+(wide?' landscape':'')+'"><div class="jacket"'+pos+'></div></div></div>';
 }
 document.addEventListener('error',e=>{
  const img=e.target;
@@ -42,12 +54,13 @@ const stockFor=g=>{
  const rows=new Map(P.map(p=>[stockKey(p.brand,p.model),p]));
  return g.models.map(m=>{const p=rows.get(stockKey(g.stockBrand||brandOf(g),m));return [m,p?st(p):null]});
 };
+const available=n=>Number.isFinite(n)&&n>0;
 function badge(g){
  const rows=stockFor(g),exact=rows.find(([m])=>m.toLowerCase()===q.value.trim().toLowerCase());
- if(exact)return '<span class="qty">'+esc(exact[0])+' · '+(Number.isFinite(exact[1])?'Tồn kho: '+exact[1]:'Chưa có mã trong Kho')+'</span>';
- const known=rows.filter(([,n])=>Number.isFinite(n));
- return known.length?'<span class="qty">Tồn kho: '+known.reduce((a,[,n])=>a+n,0)+(known.length<g.models.length?' · '+known.length+'/'+g.models.length+' mã khớp':'')+'</span>':'<span class="qty muted">Chưa có mã trong Kho</span>';
+ const total=(exact?[exact]:rows).reduce((a,[,n])=>a+(available(n)?n:0),0);
+ return total?'<span class="qty">'+(exact?esc(exact[0])+' · ':'')+'Tồn kho: '+total+'</span>':'';
 }
+let currentGroup;
 function localGroups(){
  const seen=new Set(data.groups.flatMap(g=>g.models.map(m=>stockKey(brandOf(g),m)))),map=new Map();
  for(const p of P){
@@ -61,13 +74,14 @@ function localGroups(){
  return [...map.values()];
 }
 function details(g){
+ currentGroup=g;
  const h=el('body'),files=data.files;
  h.innerHTML='<div class="p-intro">'+pic(g,false)+'<div><small>'+esc(g.brand||'Hiconics')+' · '+esc(g.group)+'</small><h2 id="p-name">'+esc(g.name)+'</h2>'+esc(g.info)+'</div></div>'+
- (g.models.length?'<h3>Model và tồn kho</h3>'+stockFor(g).map(([m,n])=>'<div class="p-line"><code>'+esc(m)+'</code><b class="qty">'+(Number.isFinite(n)?'Tồn kho: '+n:'Chưa có mã trong Kho')+'</b></div>').join(''):'')+
+ (g.models.length?'<h3>Model</h3>'+stockFor(g).map(([m,n])=>'<div class="p-line"><code>'+esc(m)+'</code>'+(available(n)?'<b class="qty">Tồn kho: '+n+'</b>':'')+'</div>').join(''):'')+
  (g.specs.length?'<h3>Thông số kỹ thuật</h3>'+g.specs.map(([k,v])=>'<div class="p-line"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join(''):'')+
  (g.docs.length?'<h3>Tài liệu trên Google Drive</h3>'+g.docs.map(([kind,title,id])=>'<div class="p-line"><span>'+esc(kind)+'</span>'+external(files[id][1],title)+'</div>').join(''):'<p>Chưa có tài liệu kỹ thuật khớp mã trong thư mục nguồn.</p>')+
  (g.images.length?'<h3>Ảnh gốc</h3>'+g.images.map((id,i)=>external(id,'Ảnh '+(i+1))).join('　'):'');
- modal.showModal();modal.scrollTop=0;
+ if(!modal.open){modal.showModal();modal.scrollTop=0;}
 }
 function render(){
  if(!data||page==='warehouse'||page==='solar'||mode===-1)return;
@@ -83,7 +97,7 @@ function render(){
   return [...t.matchAll(/((?:\d+(?:[.,]\d+)?\s*\/\s*)*\d+(?:[.,]\d+)?)\s*(kwh?)\b/ig)].some(m=>m[2].toLowerCase()===unit[2].toLowerCase()&&m[1].split('/').some(n=>Number(n.replace(',','.'))===amount));
  });
  let cards=[],used=new Set();
- const doc=(name,tag,id,g)=>{if(!id||used.has(id))return;used.add(id);cards.push('<a class="p-doc" href="'+drive(id)+'" target="_blank" rel="noopener">'+(g?pic(g):svg('file'))+'<div><b>'+esc(name)+'</b><span>'+esc(tag)+'</span></div>↗</a>')};
+ const doc=(name,tag,id,g,key)=>{if(!id||used.has(id))return;used.add(id);cards.push('<a class="p-doc'+(key?' catalogue-card':'')+'" href="'+drive(id)+'" target="_blank" rel="noopener">'+(key?book(key):g?pic(g):svg('file'))+'<div><b>'+esc(name)+'</b><span>'+esc(tag)+'</span></div>'+svg('arrow')+'</a>')};
  list=[];
  for(const g of [...data.groups,...(all?localGroups():[])]){
   const label=g.brand||'Hiconics';
@@ -94,7 +108,7 @@ function render(){
    const i=list.push(g)-1;
    cards.push('<button class="p-card" data-i="'+i+'"><div class="p-img"><small>'+esc(g.group)+'</small>'+pic(g,i>2)+'</div><div class="p-meta"><span>'+esc(label)+' · '+(g.models.length?g.models.length+' model':'Phụ kiện')+'</span><b>'+esc(g.name)+'</b>'+esc(g.info)+badge(g)+'<i>'+svg('arrow')+'</i></div></button>');
   }else if(isP&&!all){
-   for(const [k,title,id] of g.docs)if(k===kind&&match(general+' '+title+' '+data.files[id][0]))doc(k==='Catalogue'?title:(id===7?'Hiconics · MH-BAT 5 kWh · HP / HPE':id===585?'Midea · MEBC2-B5H / B5H-AIO-G':g.name+' · '+g.info),k==='Catalogue'?'Catalogue · PDF':label+' · '+title,data.files[id][1],g);
+   for(const [k,title,id] of g.docs)if(k===kind&&match(general+' '+title+' '+data.files[id][0]))doc(k==='Catalogue'?title:(id===7?'Hiconics · MH-BAT 5 kWh · HP / HPE':id===585?'Midea · MEBC2-B5H / B5H-AIO-G':g.name+' · '+g.info),k==='Catalogue'?'Catalogue · PDF':label+' · '+title,data.files[id][1],g,k==='Catalogue'?id:null);
   }else if(isM&&!mode&&match(general))g.images.forEach((id,i)=>doc(g.name+' · '+g.info,'Ảnh gốc '+(i+1),id,g));
   else if(page==='training'&&mode===2&&match(general))for(const [,title,id] of g.docs)if(/lắp đặt|Hướng dẫn nhanh/.test(title))doc(g.name+' · '+g.info,title,data.files[id][1],g);
  }
@@ -178,6 +192,17 @@ q.oninput=render;
   segment=b.dataset.segment;filter=q.value='';brand.selectedIndex=0;mode=0;header()
  };
 
+window.addEventListener('storage',e=>{
+ if(e.storageArea!==localStorage||!['midea_p2','midea_t2'].includes(e.key))return;
+ const products=JSON.parse(localStorage.getItem('midea_p2')||'null')||initial.map(x=>({...x}));
+ const transactions=JSON.parse(localStorage.getItem('midea_t2')||'[]');
+ if(!Array.isArray(products)||!Array.isArray(transactions))return;
+ P=products;T=transactions;
+ if(page==='products'){
+  render();
+  if(modal.open&&currentGroup)details(currentGroup);
+ }
+});
 window.addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',sync);
 setInterval(sync,60000);

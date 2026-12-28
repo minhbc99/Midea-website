@@ -117,3 +117,23 @@ body:not(.warehouse) .nav,body:not(.warehouse) .head{display:none}
 @media(max-width:650px){.p-controls{flex-wrap:wrap}#p-body .p-line{flex-wrap:wrap;gap:4px}#p-body .p-line .qty{font-size:12px}}
 
 .p-meta .qty{overflow-wrap:anywhere}#p-count{line-height:1.45}
+#products .unit-photo{display:block;flex:none;margin:0;aspect-ratio:1;background-repeat:no-repeat;filter:drop-shadow(2px 7px 5px #112d3324)}
+.unit-photo.midea-cutouts{background-image:url(midea-cutouts.webp);background-size:500% 400%}
+.unit-photo.equipment{background-image:url(equipment.webp);background-size:500% 500%}
+.p-img .unit-photo{position:absolute;height:76%;bottom:6%}
+.p-doc .unit-photo{width:70px}
+.p-intro .unit-photo{width:min(28%,145px)}
+#products .catalogue-card{display:grid;grid-template-columns:1fr auto;gap:14px;padding:12px 12px 19px;color:#12746c}
+#products .catalogue-card>div:nth-child(2){padding-left:6px;line-height:1.45}
+#products .shelf{grid-column:1/-1;display:grid;place-items:center;height:clamp(224px,20vw,310px);border-radius:15px;background:radial-gradient(ellipse at 50% 70%,#fff,#dfedea 86%);perspective:900px;overflow:hidden}
+#products .catalogue-card:nth-child(even) .shelf{background:radial-gradient(ellipse at 50% 70%,#fff,#dbe8f3 86%)}
+.volume{height:78%;aspect-ratio:5/7;position:relative;transform:rotateX(5deg) rotateY(-19deg) rotateZ(-5deg);box-shadow:5px 10px 14px #16374733,12px 24px 23px -12px #0b314945;transition:transform .23s ease}
+.volume:before,.volume:after{content:"";position:absolute;background:repeating-linear-gradient(90deg,#b2bdc1 0,#fafafa 1px,#e7ebec 2px);border-right:1px solid #658290}
+.volume:before{width:7px;height:100%;left:100%;top:0;transform-origin:left;transform:skewY(34deg)}
+.volume:after{width:100%;height:5px;left:0;top:100%;transform:skewX(56deg);transform-origin:top;background:repeating-linear-gradient(#ccd3dc,#fff 2px)}
+.jacket{position:absolute;inset:0;background:url(covers.webp) no-repeat;background-size:500% 200%;box-shadow:inset 0 0 0 1px #19384e16;border-radius:2px}
+.jacket:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d21384d,transparent 2%,#fff5 3%,#152d421f 4%,transparent 5%,transparent 75%,#fff2)}
+.volume.landscape{height:auto;width:72%;aspect-ratio:623/350}
+.landscape .jacket{background:url(chilwee-cover.webp) center/cover no-repeat}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.catalogue-card:hover .volume{transform:rotateX(1deg) rotateY(-8deg) rotateZ(-2deg) scale(1.04)}}
+@media(max-width:650px){.p-img .unit-photo{height:68%}#products .catalogue-card{grid-column:auto;gap:8px;padding:7px 7px 13px;font-size:13px}#products .shelf{height:clamp(145px,46vw,225px)}.volume{height:74%}.p-doc .unit-photo{width:58px}}
