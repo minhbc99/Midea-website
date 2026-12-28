@@ -33,7 +33,7 @@
 @media(max-width:550px){.capacity-donut{width:145px;height:145px}.capacity-donut:before{inset:22px}}
 </style>
 
-<link rel="preload" href="products/hiconics.json" as="fetch" crossorigin><link rel="stylesheet" href="products/library.css?v=28d"></head><body>
+<link rel="preload" href="products/hiconics.json" as="fetch" crossorigin><link rel="stylesheet" href="products/library.css?v=30r"></head><body>
 
 <aside class="side"><div class="logo"><img src="products/thumb/logo.webp" alt="Midea" class="midea-logo"><div class="logo-subtitle">MIDEA ENERGY</div></div><nav class="portal" aria-label="Menu chính">
 <a href="#products"><span>◫</span>Sản phẩm</a>
@@ -44,7 +44,7 @@
 </nav>
 <nav class="nav" aria-label="Kho">
 <button class="active" data-p="dash">▦ &nbsp; Tổng quan</button><button data-p="inv">▤ &nbsp; Tồn kho</button><button data-p="tx">⇅ &nbsp; Nhập / Xuất</button><button data-p="hist">◷ &nbsp; Lịch sử</button><button data-p="report">▥ &nbsp; Báo cáo</button><button data-p="marketing">◆ &nbsp; Vật phẩm Marketing</button><button data-p="po">▣ &nbsp; Hỗ trợ tạo PO</button><button data-p="data">⚙ &nbsp; Dữ liệu</button></nav>
-<a class="driveSrc" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/1OZi4uPvoB43Gej1ICv7cL_aNLa6h37PY">Google Drive · Hiconics ↗</a></aside>
+</aside>
 <main class="main"><header class="head"><div><h1 id="title">Tổng quan kho</h1><div class="mut">Midea & Hiconics · Quản lý nhập — xuất — tồn</div></div><div class="actions"><button class="btn" onclick="exportX()">Xuất Excel</button><button class="btn primary" onclick="openTx()">+ Tạo phiếu</button></div></header>
 
 <section id="dash" class="page"><div class="cards">
@@ -96,8 +96,8 @@
 <section class="page hidden" id="products">
 <div class="p-top"><div><span> MIDEA ENERGY</span><h1 id="p-title">Thư viện sản phẩm</h1></div>
 <label class="p-search"><i></i><input id="p-query" type="search" placeholder="Tìm model, công suất, tài liệu…" aria-label="Tìm sản phẩm và tài liệu"></label></div>
-<div id="p-tabs"></div><div id="learn-root" hidden></div>
-<div class="p-cover"><div><strong id="p-hero">Hiconics</strong><div id="p-caption"></div></div><a id="p-cta" target="_blank" rel="noopener">Thư mục gốc ↗</a></div>
+<div id="p-segments" role="group" aria-label="Phân khúc sản phẩm"><button data-segment="home">Dân dụng</button><button data-segment="ci">C&amp;I</button></div><div id="p-tabs"></div><div id="learn-root" hidden></div>
+<div class="p-cover"><div><strong id="p-hero">Hiconics</strong><div id="p-caption"></div></div></div>
 <div class="p-controls"><div id="p-groups"></div><select id="p-brand" aria-label="Thương hiệu"><option>Tất cả thương hiệu</option><option>Hiconics</option><option>Midea</option></select></div>
 <div id="p-count" aria-live="polite"></div><div id="p-grid"></div>
 <dialog id="p-modal" aria-labelledby="p-name"><form method="dialog"><button aria-label="Đóng">×</button></form><div id="p-body"></div></dialog>
@@ -660,4 +660,4 @@ window.ensureWarehouse=function ensureWarehouse(){
  poSetDate();renderPO();render();
  warehouseInitialized=true;
 };
-</script><script src="products/library.js?v=29f"></script></body></html>
+</script><script src="products/library.js?v=30r"></script></body></html>
