@@ -48,3 +48,6 @@
 .kit-card em{font-style:normal;font-size:12px;color:#007569}
 #solar .kit-note{border-left:3px solid #eda72e;padding:5px 10px}
 @media(max-width:720px){.kit-list,.kit-fields{grid-template-columns:1fr}}
+#solar .local-aid{grid-column:1/-1;margin:5px 0 10px;border-left:3px solid #0c877d;padding:10px 13px;font:13px/1.55 system-ui;background:#eff9f6;color:#204e49;border-radius:0 10px 10px 0}
+#solar .local-aid strong{display:block;color:#075b53;margin-bottom:2px}
+#solar .local-aid a{font-size:12px;text-decoration:underline}

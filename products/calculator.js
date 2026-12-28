@@ -1,6 +1,7 @@
-import {regions} from './regions.js?v=33c';
-import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=33c';
-import {size,parse} from './sizing.js?v=33c';
+import {notice,support} from './support.js?v=34a';
+import {regions} from './regions.js?v=34a';
+import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=34a';
+import {size,parse} from './sizing.js?v=34a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),money=n=>fmt(n,0)+' đ';
 export function mount(root,ctx){
  const $=s=>root.querySelector(s);
@@ -12,6 +13,8 @@ export function mount(root,ctx){
  <h2>Điện năng & mái nhà</h2><p>Chọn địa điểm để lấy giờ nắng tham khảo hoặc nhập giờ nắng trong phần điều kiện mái.</p>
  <div class="sc-fields">
  <label>Địa điểm<select name="region"><option value="">Tự nhập giờ nắng</option>${regions.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select></label>
+ ${select('client','Đối tượng',{home:'Hộ gia đình',other:'Kinh doanh / sản xuất'})}
+ <div id="sc-aid" style="grid-column:1/-1" aria-live="polite"></div>
  ${select('entry','Dữ liệu đầu vào',{energy:'Điện năng',bill:'Tiền điện'})}
  ${number('energy','kWh / tháng',900,1,1000000)}
  ${number('bill','Hóa đơn (đ / tháng)',2700000,1,1e10)}
@@ -54,6 +57,8 @@ export function mount(root,ctx){
  result.addEventListener('click',e=>{if(e.target.id==='sc-pdf'&&state)savePDF(state.pdf,$('#sc-status'))});
  function toggle(k,show){f[k].disabled=!show;f[k].parentNode.hidden=!show}
  function read(){
+  const aid=support(regions[f.region.value]?.[0],f.client.value==='home');
+  $('#sc-aid').innerHTML=notice(aid);$('#sc-aid').hidden=!aid;
   toggle('bill',f.entry.value==='bill');toggle('energy',f.entry.value==='energy');
   for(const k of ['load','hours'])toggle(k,f.storage.value==='backup');
   toggle('reserve',f.storage.value==='night');toggle('bcost',f.storage.value!=='none');
@@ -83,7 +88,7 @@ export function mount(root,ctx){
   const kpi=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>';
   const finance=!!r.cost;
   const purpose=r.backup?'Dự phòng '+fmt(v.load,2)+' kW × '+fmt(v.hours,2)+' giờ':r.shift?'Dùng điện ban đêm':'Dùng điện ban ngày';
-  const site={place:regions[v.region]?.[0]||'Theo giờ nắng tự nhập',sun:v.sun,pr:v.pr,phase:v.phase,roof:v.roof,area:r.count*v.area,daily:r.daily,day:v.day,energy:r.gen,battery:kwh,purpose,backup:r.backup,clipped:r.count<r.required};
+  const site={aid,place:regions[v.region]?.[0]||'Theo giờ nắng tự nhập',sun:v.sun,pr:v.pr,phase:v.phase,roof:v.roof,area:r.count*v.area,daily:r.daily,day:v.day,energy:r.gen,battery:kwh,purpose,backup:r.backup,clipped:r.count<r.required};
   state={r,v,proposal,warn,battery,halt,kit,pdf:{kit,site}};
   result.innerHTML=`<div class="sc-banner"><small>HỆ PV ĐỀ XUẤT SƠ BỘ</small><strong>${fmt(r.kw,3)} kWp</strong><div>${r.count} tấm × ${v.wp} Wp · ${fmt(r.count*v.area)} m² · ${v.phase} pha</div></div>
   <div class="sc-box"><div class="sc-kpis">

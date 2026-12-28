@@ -1,6 +1,7 @@
 // Render on-device so no customer inputs are sent to a PDF service.
 const W=1488,H=2105;
-export function pdf(...pages){
+export function pdf(...pages){return documentPDF(pages)}
+function documentPDF(pages,source){
  const ops='q 595 0 0 842 0 0 cm /Im Do Q',parts=[],offsets=[0];
  let pos=0;
  function add(s){parts.push(s);pos+=s.length}
@@ -10,7 +11,8 @@ export function pdf(...pages){
  obj(2,'<< /Type /Pages /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] /Count '+pages.length+' >>');
  pages.forEach((jpg,i)=>{
   const id=3+i*3;
-  obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
+  const link=source&&i===1?' /Annots [<< /Type /Annot /Subtype /Link /Rect [32 48 564 108] /Border [0 0 0] /A << /S /URI /URI ('+source.replaceAll('(','%28').replaceAll(')','%29')+') >> >>]':'';
+  obj(id,'<< /Type /Page'+link+' /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>');
   offsets.push(pos);add((id+1)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');
   add(jpg);add('\nendstream\nendobj\n');
   obj(id+2,'<< /Length '+ops.length+' >>\nstream\n'+ops+'\nendstream');
@@ -117,9 +119,11 @@ export async function download({site,kit}){
  text('Mô phỏng ngày điển hình từ 6h đến 18h. Thực tế thay đổi theo mùa, hướng mái, mây và bóng che.',80,1950,26,muted);
  const first=encode();
  page(2,'CẤU HÌNH    /    '+(manual?'TỰ CHỌN':'ĐỀ XUẤT'));
- crop(terrace,80,167,422,350,.51);
- crop(roof,514,167,459,350,.54);
- crop(garden,985,167,423,350,.58);
+ const aid=site.aid,strip=aid?215:350;
+ crop(terrace,80,167,422,strip,.53);
+ crop(roof,514,167,459,strip,.54);
+ crop(garden,985,167,423,strip,.58);
+ g.save();g.translate(0,strip-350);
  text('Thiết bị và cách vận hành',78,631,60,ink,true,1110);
  right(fmt(kw)+' kWp',1408,628,37,blue,270,true);
  text(site.place+'   /   '+site.phase+' pha   /   Diện tích dự kiến '+f(site.area)+' m² trên '+f(site.roof)+' m² mái khả dụng',80,699,31,muted,false);
@@ -153,7 +157,15 @@ export async function download({site,kit}){
  text('Trước khi chốt cấu hình',80,1875,33,ink,true);
  text(site.clipped?'Diện tích mái giới hạn số tấm. Cần kiểm tra lại bố trí và bóng che.':'Cần kiểm tra hướng mái, bóng che, tải thực tế và điều kiện đấu nối.',80,1920,27,muted);
  text(warning,80,1960,27,muted,false,1328);
- const url=URL.createObjectURL(pdf(first,encode())),a=document.createElement('a');
+ g.restore();
+ if(aid){
+  rect(80,1838,1328,142,light);
+  text(aid.title,100,1877,27,blue,true,1005);
+  right(aid.source+'  ›',1388,1877,24,blue,275,true);
+  text(aid.detail,100,1921,26,ink,false,1285);
+  text(aid.process,100,1961,25,ink,false,1285);
+ }
+ const url=URL.createObjectURL(documentPDF([first,encode()],aid?.url)),a=document.createElement('a');
  a.href=url;a.download='Midea-Energy-'+String(kw).replace('.','_')+'kWp.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 // Integrate a daylight half-sine over each hourly interval. The sum equals
