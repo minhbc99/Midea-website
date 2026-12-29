@@ -1,5 +1,5 @@
 import {notice,support} from './support.js?v=38a';
-import {choose,controls,capacity,bind,prices,savePDF} from './kits.js?v=38a';
+import {choose,controls,capacity,bind,prices,savePDF} from './kits.js?v=39a';
 import {regions} from './regions.js?v=38a';
 import {estimate,area,roofs,types} from './estimate.js?v=38a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),cash=n=>fmt(n,0)+' đ';
@@ -130,7 +130,7 @@ export function mount(root,ctx){
  await savePDF({kit:data.kit,site:data.site},$('#qstatus'));return;
  }
  if(k==='adv'){
- const {mount:advanced}=await import('./calculator.js?v=38a');
+ const {mount:advanced}=await import('./calculator.js?v=39a');
  w.hidden=true;adv.hidden=false;
  if(!$('#sc-input'))advanced($('#qbody'),ctx);
  if(step>0&&x.bill>0&&x.roof>0&&x.roof<=1e5){

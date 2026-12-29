@@ -1,6 +1,6 @@
 import {notice,support} from './support.js?v=38a';
 import {regions} from './regions.js?v=38a';
-import {choose,controls,capacity,bind,prices,summary,savePDF} from './kits.js?v=38a';
+import {choose,controls,capacity,bind,prices,summary,savePDF} from './kits.js?v=39a';
 import {size,parse} from './sizing.js?v=38a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),money=n=>fmt(n,0)+' đ';
 export function mount(root,ctx){

@@ -33,7 +33,14 @@
 @media(max-width:550px){.capacity-donut{width:145px;height:145px}.capacity-donut:before{inset:22px}}
 </style>
 
-<link rel="preload" href="products/hiconics.json" as="fetch" crossorigin><link rel="stylesheet" href="products/library.css?v=38a"></head><body>
+<link rel="preload" href="products/hiconics.json" as="fetch" crossorigin><link rel="stylesheet" href="products/library.css?v=39a"><style>
+body:not(.manager) .nav,body:not(.manager) .private-stock,body:not(.manager) #invStatus,body:not(.manager) .head .actions,body:not(.manager) #inv .mut,body:not(.warehouse) #syncbar{display:none!important}
+body:not(.manager) #inv table{min-width:590px!important}
+#syncbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}#syncNote{margin-right:auto;color:#215462}
+#loginBox{width:min(390px,92vw);border:0;border-radius:16px;padding:26px;color:#133e48}
+#loginBox::backdrop{background:#04253788}#loginBox input{width:100%;padding:12px;border:1px solid #b3cdd5;border-radius:8px;margin:9px 0}
+#loginMsg{color:#af4029}.edit-count{color:#00699a;background:#ebf7ff;padding:6px;border:0;border-radius:5px;cursor:pointer}
+</style></head><body>
 
 <aside class="side"><div class="logo"><img src="products/thumb/logo.webp" alt="Midea" class="midea-logo"><div class="logo-subtitle">MIDEA ENERGY</div></div><nav class="portal" aria-label="Menu chính">
 <a href="#products"><span>◫</span>Sản phẩm</a>
@@ -47,7 +54,9 @@
 </aside>
 <main class="main"><header class="head"><div><h1 id="title">Tổng quan kho</h1><div class="mut">Midea & Hiconics · Quản lý nhập — xuất — tồn</div></div><div class="actions"><button class="btn" onclick="exportX()">Xuất Excel</button><button class="btn primary" onclick="openTx()">+ Tạo phiếu</button></div></header>
 
-<section id="dash" class="page"><div class="cards">
+<div id="syncbar"><span id="syncNote" role="status">Đang kết nối kho…</span><button class="btn" id="syncBtn">Làm mới</button><button class="btn primary" id="authButton">Quản lý kho</button></div>
+<dialog id="loginBox"><form id="loginForm"><h2>Quản lý kho</h2><label>Mật khẩu quản lý<input type="password" id="stockPassword" required autocomplete="current-password"></label><p id="loginMsg" role="alert"></p><div class="actions"><button class="btn" type="button" onclick="this.form.reset();this.closest('dialog').close()">Đóng</button><button id="authSubmit" class="btn primary">Đăng nhập</button></div></form></dialog>
+<section id="dash"  class="page"><div class="cards">
 <div class="card"><small>MÃ SẢN PHẨM</small><div class="num" id="sku">0</div><small>Danh mục</small></div>
 <div class="card"><small>TỒN KHO</small><div class="num" id="stock">0</div><small>Số lượng hiện tại</small></div>
 <div class="card"><small>NHẬP</small><div class="num" id="ins">0</div><small>Từ giao dịch</small></div>
@@ -62,10 +71,10 @@
 <div class="panel"><h2>Giao dịch gần đây</h2><div class="table"><table><thead><tr><th>Phiếu</th><th>Ngày</th><th>Model</th><th>Loại</th><th>SL</th><th>Người thực hiện</th></tr></thead><tbody id="recent"></tbody></table></div></div></section>
 
 <section id="inv" class="page hidden"><div class="panel">
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><div><h2>Tồn kho theo tháng — P / S / I</h2><p class="mut">P = Nhập trong tháng · S = Bán / xuất trong tháng · I = Tồn cuối tháng. I = Tồn cuối tháng trước + P − S.</p></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><div><h2>Tồn kho hiện tại</h2><p class="mut">P = Nhập trong tháng · S = Bán / xuất trong tháng · I = Tồn cuối tháng. I = Tồn cuối tháng trước + P − S.</p></div></div>
 <div class="toolbar"><input id="search" class="search" placeholder="Mã, 6 kW + Midea, 16 kWh…"><select id="bf"><option value="">Tất cả thương hiệu</option></select><select id="tf"><option value="">Tất cả loại</option></select><select id="sf"><option value="">Tất cả tồn</option><option value="low">Tồn thấp ≤ 2</option><option value="zero">Hết hàng</option><option value="ok">Còn hàng</option></select><select id="invStatus"><option value="">Mọi trạng thái</option><option>Tồn kho</option><option>Sắp về</option><option>Mới về</option></select></div>
 <div class="mut" style="margin-bottom:12px">“Sắp về”: nằm trong phiếu nhập chờ hàng, chưa cộng tồn. “Mới về”: đã xác nhận nhận hàng trong vòng 1 tháng. Sau đó tự chuyển thành “Tồn kho”.</div>
-<p class="mut" style="margin:10px 0">Kỳ hiển thị: Tháng 6–12/2026</p>
+<p class="mut" style="margin:10px 0">Chốt theo Excel ngày 29/12/2026. Chọn số tồn để ghi phiếu kiểm kê.</p>
 <div class="table" style="overflow:auto"><table style="min-width:1100px"><thead id="psiHead"></thead><tbody id="rows"></tbody></table></div></div></section>
 <section id="tx" class="page hidden">
 <div class="panel"><h2>Đơn nhập kho (PO)</h2><p class="mut">Tạo đơn nhiều sản phẩm, theo dõi trạng thái và chỉ cộng P/I khi xác nhận hàng đã về.</p>
@@ -152,7 +161,7 @@
   </div>
   <div class="panel"><h2>Thông tin đầu ra</h2><div class="mut">File Excel được tạo theo workbook mẫu bạn cung cấp; dữ liệu được ghi vào sheet “订单”. Giá bán và % hỗ trợ được nhập trực tiếp trên form trước khi xuất.</div><div id="poMsg" style="margin-top:10px" class="green"></div></div>
 </section>
-<section id="data" class="page hidden"><div class="panel"><h2>Dữ liệu</h2><p class="mut">Danh mục được lấy từ file Excel bạn cung cấp. Giao dịch được lưu trên trình duyệt.</p><div class="actions"><label class="btn">Nhập Excel <input id="file" type="file" accept=".xlsx,.xls" hidden></label><button class="btn" onclick="exportX()">Xuất Excel</button><button class="btn danger" onclick="resetAll()">Khôi phục dữ liệu</button></div><p class="mut" style="margin-top:18px">Để dùng nhiều người/thiết bị, bước tiếp theo là kết nối database online + đăng nhập + phân quyền.</p></div></section>
+<section id="data" class="page hidden"><div class="panel"><h2>Dữ liệu</h2><p class="mut">Phiếu nhập, xuất, kiểm kê và PO dùng chung giữa các máy. Vật phẩm Marketing lưu riêng trên trình duyệt.</p><div class="actions"><label class="btn">Nhập Excel <input id="file" type="file" accept=".xlsx,.xls" hidden></label><button class="btn" onclick="exportX()">Xuất Excel</button><button class="btn danger" id="legacyBtn">Tải dữ liệu cũ trên máy</button></div><p class="mut" style="margin-top:18px">Dữ liệu trên máy cũ không tự cộng vào số chốt. Có thể tải bản cũ trên chính trình duyệt đã dùng để đối chiếu.</p></div></section>
 </main>
 
 <div id="inboundModal" class="modal"><div class="box" style="max-width:940px;max-height:92vh;overflow:auto">
@@ -192,7 +201,7 @@
 
 <script>
 
-const initial=[{"model": "MEI-HT10H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 1.0}, {"model": "MEI-HS5H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 10.0}, {"model": "MEI-HS6H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 8.0}, {"model": "MEB-B5HS-AIO", "brand": "Midea", "type": "All in one - Battery ", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 26.0}, {"model": "MEC-HJXH-AIO", "brand": "Midea", "type": "Juntion box", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 1.0}, {"model": "MEC-HJXHS-AIO", "brand": "Midea", "type": "Juntion box", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 18.0}, {"model": "MEI2-HS3L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS3.6L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS4L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS4.6L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS5L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS5L2", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS6L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 32.0}, {"model": "MEI2-HS8L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS10L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS12L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT15H", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT20H", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT25H", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT29.9H", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT30H", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "M-HT8L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "M-HT10L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "M-HT12L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "M-HT14L", "brand": "Midea", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEB2-B5L-RA", "brand": "Midea", "type": "Low Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 63.0}, {"model": "MEC2-HJXL", "brand": "Midea", "type": "Juntion box", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEB2-B5L-ST", "brand": "Midea", "type": "Low Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEB2-B16L-INT", "brand": "Midea", "type": "Low Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEB2-B16L-INT-Pro", "brand": "Midea", "type": "Low Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "ME-BAT-5.0-HS", "brand": "Midea", "type": "High Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "ME-MB-1000V/100A", "brand": "Midea", "type": "PDU", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEBC2-B5H", "brand": "Midea", "type": "High Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS3H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS3.68H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS3.8H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS4H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS4.6H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS5H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS6H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HS8H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT5H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT6H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT8H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT10H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT12H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI2-HT15H-AIO", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEBC2-B5H-AIO-G", "brand": "Midea", "type": "All in one - Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEC2-HJXH-AIO1", "brand": "Midea", "type": "All in one - Base", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-S3.68Hr2", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-S3.8Hr2", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-S5.0Hr2", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-S6.0Hr2", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-T8.0Hr2-Eu", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-T10.0Hr2-Eu", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-T12.0Hr2-Eu", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-T15.0Hr2-Eu", "brand": "Midea", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEBC2-B5H-SAIO", "brand": "Midea", "type": "All in one - Battery + Base", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI-EVC-07-AC1", "brand": "Midea", "type": "EV Charger", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI-EVC-11-AC1", "brand": "Midea", "type": "EV Charger", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MEI-EVC-22-AC1", "brand": "Midea", "type": "EV Charger", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV3.0-SL-EU", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV3.6-SL-EU", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV4.0-SL-EU", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV4.6-SL-EU", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV5.0-SL-EU", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV5.0-SL-BE", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV6.0-SL-EU", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 4.0}, {"model": "MH-HYIV8.0-SL", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV10.0-SL", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV12.0-SL", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV15.0-TH-S4", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV20.0-TH", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV25.0-TH", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV29.9-TH", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV30.0-TH", "brand": "Hiconics", "type": "Hybrid Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-BAT5.0-LRA", "brand": "Hiconics", "type": "Low Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 33.0}, {"model": "MH-MB60/150-L", "brand": "Hiconics", "type": "Juntion box", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-BAT5.0-LST", "brand": "Hiconics", "type": "Low Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-BAT16.0-LINT", "brand": "Hiconics", "type": "Low Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-BAT16.0-LINT-Pro", "brand": "Hiconics", "type": "Low Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-BAT5.0-HS", "brand": "Hiconics", "type": "High Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-MB-1000V/100A", "brand": "Hiconics", "type": "PDU", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-BAT5.0-HP", "brand": "Hiconics", "type": "High Voltage Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV3.0-SHE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV3.68-SHE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV3.8-SHE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV4.0-SHE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV4.6-SHE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV5.0-SHE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV6.0-SHE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV8.0-SHE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 1.0}, {"model": "MH-HYIV5.0-THE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV6.0-THE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV8.0-THE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV10.0-THE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV12.0-THE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-HYIV15.0-THE", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-BAT5.0-HPE-G", "brand": "Hiconics", "type": "All in one - Battery", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 4.0}, {"model": "MH-BASE-S1", "brand": "Hiconics", "type": "All in one - Base", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 1.0}, {"model": "HEC2-S3.68Hr2", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-S3.8Hr2", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-S5.0Hr2", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-S6.0Hr2", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-T8.0Hr2-Eu", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-T10.0Hr2-Eu", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-T12.0Hr2-Eu", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-T15.0Hr2-Eu", "brand": "Hiconics", "type": "All in one - Inverter", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "HEC2-BHP50r2-EU", "brand": "Hiconics", "type": "All in one - Battery + Base", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-EVCG-07-AC1", "brand": "Hiconics", "type": "EV Charger", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-EVCG-11-AC1", "brand": "Hiconics", "type": "EV Charger", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}, {"model": "MH-EVCG-22-AC1", "brand": "Hiconics", "type": "EV Charger", "grid": "", "capacity": "", "battery": "", "ip": "", "opening": 0}];
+const initial=[{"model":"MEI-HT10H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI-HS5H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI-HS6H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEB-B5HS-AIO","brand":"Midea","type":"All in one - Battery ","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEC-HJXH-AIO","brand":"Midea","type":"Juntion box","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEC-HJXHS-AIO","brand":"Midea","type":"Juntion box","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS3L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS3.6L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS4L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS4.6L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS5L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS5L2","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS6L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":70},{"model":"MEI2-HS8L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS10L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":50},{"model":"MEI2-HS12L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":50},{"model":"MEI2-HT15H","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":10},{"model":"MEI2-HT20H","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":10},{"model":"MEI2-HT25H","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":10},{"model":"MEI2-HT29.9H","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HT30H","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":10},{"model":"M-HT8L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":15},{"model":"M-HT10L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":15},{"model":"M-HT12L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":8},{"model":"M-HT14L","brand":"Midea","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEB2-B5L-RA","brand":"Midea","type":"Low Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":53},{"model":"MEC2-HJXL","brand":"Midea","type":"Juntion box","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEB2-B5L-ST","brand":"Midea","type":"Low Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEB2-B16L-INT","brand":"Midea","type":"Low Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":104},{"model":"MEB2-B16L-INT-Pro","brand":"Midea","type":"Low Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"ME-BAT-5.0-HS","brand":"Midea","type":"High Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":100},{"model":"ME-MB-1000V/100A","brand":"Midea","type":"PDU","grid":"","capacity":"","battery":"","ip":"","opening":40},{"model":"MEBC2-B5H","brand":"Midea","type":"High Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS3H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS3.68H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS3.8H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS4H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS4.6H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS5H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS6H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HS8H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HT5H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HT6H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HT8H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HT10H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HT12H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI2-HT15H-AIO","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEBC2-B5H-AIO-G","brand":"Midea","type":"All in one - Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEC2-HJXH-AIO1","brand":"Midea","type":"All in one - Base","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-S3.68Hr2","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-S3.8Hr2","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-S5.0Hr2","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-S6.0Hr2","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-T8.0Hr2-Eu","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-T10.0Hr2-Eu","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-T12.0Hr2-Eu","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-T15.0Hr2-Eu","brand":"Midea","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEBC2-B5H-SAIO","brand":"Midea","type":"All in one - Battery + Base","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI-EVC-07-AC1","brand":"Midea","type":"EV Charger","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI-EVC-11-AC1","brand":"Midea","type":"EV Charger","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MEI-EVC-22-AC1","brand":"Midea","type":"EV Charger","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV3.0-SL-EU","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV3.6-SL-EU","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":10},{"model":"MH-HYIV4.0-SL-EU","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV4.6-SL-EU","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV5.0-SL-EU","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":80},{"model":"MH-HYIV5.0-SL-BE","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV6.0-SL-EU","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":64},{"model":"MH-HYIV8.0-SL","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV10.0-SL","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV12.0-SL","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV15.0-TH-S4","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV20.0-TH","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":3},{"model":"MH-HYIV25.0-TH","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV29.9-TH","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV30.0-TH","brand":"Hiconics","type":"Hybrid Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-BAT5.0-LRA","brand":"Hiconics","type":"Low Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":68},{"model":"MH-MB60/150-L","brand":"Hiconics","type":"Juntion box","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-BAT5.0-LST","brand":"Hiconics","type":"Low Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-BAT16.0-LINT","brand":"Hiconics","type":"Low Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-BAT16.0-LINT-Pro","brand":"Hiconics","type":"Low Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-BAT5.0-HS","brand":"Hiconics","type":"High Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-MB-1000V/100A","brand":"Hiconics","type":"PDU","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-BAT5.0-HP","brand":"Hiconics","type":"High Voltage Battery","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV3.0-SHE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV3.68-SHE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV3.8-SHE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV4.0-SHE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV4.6-SHE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV5.0-SHE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV6.0-SHE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":40},{"model":"MH-HYIV8.0-SHE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":1},{"model":"MH-HYIV5.0-THE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV6.0-THE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV8.0-THE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV10.0-THE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV12.0-THE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-HYIV15.0-THE","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-BAT5.0-HPE-G","brand":"Hiconics","type":"All in one - Battery","grid":"","capacity":"","battery":"","ip":"","opening":39},{"model":"MH-BASE-S1","brand":"Hiconics","type":"All in one - Base","grid":"","capacity":"","battery":"","ip":"","opening":21},{"model":"HEC2-S3.68Hr2","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-S3.8Hr2","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-S5.0Hr2","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-S6.0Hr2","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-T8.0Hr2-Eu","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-T10.0Hr2-Eu","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-T12.0Hr2-Eu","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-T15.0Hr2-Eu","brand":"Hiconics","type":"All in one - Inverter","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"HEC2-BHP50r2-EU","brand":"Hiconics","type":"All in one - Battery + Base","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-EVCG-07-AC1","brand":"Hiconics","type":"EV Charger","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-EVCG-11-AC1","brand":"Hiconics","type":"EV Charger","grid":"","capacity":"","battery":"","ip":"","opening":0},{"model":"MH-EVCG-22-AC1","brand":"Hiconics","type":"EV Charger","grid":"","capacity":"","battery":"","ip":"","opening":0}];
 // Normalize OMNI X SE and PowerPack aliases, including previously saved PO lines.
 function warehouseCode(value){
  const legacy=String(value).trim().match(/^MH-BAT16(?:\.0)?-LC(-Pro)?$/i);
@@ -247,9 +256,7 @@ function inventoryRows(rows){
  }
  return list;
 }
-let P=JSON.parse(localStorage.getItem('midea_p2')||'null')||initial.map(x=>({...x}));
-let T=JSON.parse(localStorage.getItem('midea_t2')||'[]');
-P=inventoryRows(P);normalizeModels(T);
+let P=initial.map(p=>({...p})),T=[];
 let MK=JSON.parse(localStorage.getItem('midea_mk')||'null')||[
 {name:'Áo Midea',brand:'Midea',stock:30,min:30,plan:0,note:'Áo màu xanh'},
 {name:'Áo Hiconics',brand:'Hiconics',stock:0,min:20,plan:0,note:'Đã gửi sang VUC'},
@@ -369,11 +376,11 @@ function modelTransactions(model){
  }
  return txByModel.get(model)||[];
 }
-const st=p=>Number(p.opening||0)+modelTransactions(p.model).reduce((a,x)=>a+(x.type==='IN'?+x.qty:-x.qty),0);
+const movements=p=>modelTransactions(p.model).filter(t=>t.brand===p.brand);
+const st=p=>Number(p.opening||0)+movements(p).reduce((a,x)=>a+(x.type==='IN'?+x.qty:-x.qty),0);
 const sum=t=>T.filter(x=>x.type===t).reduce((a,x)=>a+ +x.qty,0);
-function save(){indexedTransactions=null;localStorage.setItem('midea_p2',JSON.stringify(P));localStorage.setItem('midea_t2',JSON.stringify(T))}
 function empty(n){return '<tr><td colspan="'+n+'" class="empty">Chưa có dữ liệu</td></tr>'}
-function fill(){let b=[...new Set(P.map(x=>x.brand).filter(Boolean))],t=[...new Set(P.map(x=>x.type).filter(Boolean))];let bv=E('bf').value,tv=E('tf').value;E('bf').innerHTML='<option value="">Tất cả thương hiệu</option>'+b.map(x=>'<option>'+esc(x)+'</option>').join('');E('tf').innerHTML='<option value="">Tất cả loại</option>'+t.map(x=>'<option>'+esc(x)+'</option>').join('');E('bf').value=bv;E('tf').value=tv;E('product').innerHTML=P.map(p=>'<option value="'+esc(p.model)+'">'+esc(p.model)+' — '+esc(p.brand)+' — tồn '+st(p)+'</option>').join('')}
+function fill(){let b=[...new Set(P.map(x=>x.brand).filter(Boolean))],t=[...new Set(P.map(x=>x.type).filter(Boolean))];let bv=E('bf').value,tv=E('tf').value;E('bf').innerHTML='<option value="">Tất cả thương hiệu</option>'+b.map(x=>'<option>'+esc(x)+'</option>').join('');E('tf').innerHTML='<option value="">Tất cả loại</option>'+t.map(x=>'<option>'+esc(x)+'</option>').join('');E('bf').value=bv;E('tf').value=tv;E('product').innerHTML=P.map((p,i)=>'<option value="'+i+'">'+esc(p.model)+' — '+esc(p.brand)+' — tồn '+st(p)+'</option>').join('')}
 
 const capacityPalette=['#299bd1','#086b9c','#64c5e8','#0e4d74','#79d8cb','#56a4e8','#b3e8f6','#166b80','#97b8d2','#28a4aa','#6a92ae','#c7dbe9'];
 function capacityOf(p,unit){
@@ -426,72 +433,33 @@ function renderCapacityDashboard(){
 function render(){E('sku').textContent=P.length;E('stock').textContent=P.reduce((a,p)=>a+st(p),0);E('ins').textContent=sum('IN');E('outs').textContent=sum('OUT');
 let bm={};P.forEach(p=>bm[p.brand]=(bm[p.brand]||0)+st(p));let mx=Math.max(1,...Object.values(bm));E('brandBox').innerHTML=Object.entries(bm).map(([b,n])=>'<div class="bar"><div class="barhead"><span>'+esc(b)+'</span><b>'+n+'</b></div><div class="track"><b style="width:'+(n/mx*100)+'%"></b></div></div>').join('');
 let low=P.filter(p=>st(p)<=2).sort((a,b)=>st(a)-st(b)).slice(0,8);E('alertBox').innerHTML=low.length?low.map(p=>'<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln)"><span>'+esc(p.model)+'</span><b class="'+(st(p)?'amber':'red')+'">'+st(p)+'</b></div>').join(''):'<div class="empty">Không có cảnh báo</div>';
-E('recent').innerHTML=T.slice().reverse().slice(0,8).map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+x.date+'</td><td>'+esc(x.model)+'</td><td class="'+(x.type==='IN'?'green':'red')+'">'+(x.type==='IN'?'NHẬP':'XUẤT')+'</td><td>'+x.qty+'</td><td>'+esc(x.user||'-')+'</td></tr>').join('')||empty(6);fill();renderCapacityDashboard();renderInv();renderTx();renderHist();renderReport();renderMK()}
+E('recent').innerHTML=T.slice().reverse().slice(0,8).map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.model)+'</td><td class="'+(x.type==='IN'?'green':'red')+'">'+(x.type==='IN'?'NHẬP':'XUẤT')+'</td><td>'+x.qty+'</td><td>'+esc(x.user||'-')+'</td></tr>').join('')||empty(6);fill();renderCapacityDashboard();renderInv();renderTx();renderHist();renderReport();renderMK()}
 const yearNow=new Date().getFullYear();
-const statusMeta=JSON.parse(localStorage.getItem('midea_status_v9')||'{}');
-for(const key of Object.keys(statusMeta)){
- const code=warehouseCode(key);
- if(key!==code){
-  statusMeta[code]={...statusMeta[key],...statusMeta[code]};
-  delete statusMeta[key];
- }
-}
-function persistStatus(){localStorage.setItem('midea_status_v9',JSON.stringify(statusMeta))}
-const BASE_MONTH='2026-08';
-let expandedMonths=false;
+let statusMeta={};
+const BASE_MONTH='2026-12';
 function monthKey(y,m){return y+'-'+String(m).padStart(2,'0')}
 function monthKeys(){
- return Array.from({length:7},(_,i)=>monthKey(2026,i+6));
+ const now=new Date(),n=Math.max(1,(now.getFullYear()-2026)*12+now.getMonth()-10);return Array.from({length:n},(_,i)=>monthKey(2026+Math.floor((11+i)/12),(11+i)%12+1));
 }
 function psiAt(p,key){
  if(key<BASE_MONTH)return {p:0,s:0,i:null};
- const current=modelTransactions(p.model).filter(x=>x.date&&x.date.slice(0,7)===key);
+ const current=movements(p).filter(x=>x.date&&x.date.slice(0,7)===key);
  const incoming=current.filter(x=>x.type==='IN').reduce((a,x)=>a+Number(x.qty||0),0);
  const sold=current.filter(x=>x.type==='OUT').reduce((a,x)=>a+Number(x.qty||0),0);
- const previous=modelTransactions(p.model).filter(x=>x.date&&x.date.slice(0,7)<=key)
+ const previous=movements(p).filter(x=>x.date&&x.date.slice(0,7)<=key)
    .reduce((a,x)=>a+(x.type==='IN'?1:-1)*Number(x.qty||0),0);
  return {p:incoming,s:sold,i:Number(p.opening||0)+previous};
 }
 function psiHeader(keys){
- return '<tr><th rowspan="2">Model</th><th rowspan="2">Brand</th><th rowspan="2">Loại</th><th rowspan="2">Trạng thái</th><th rowspan="2">Tồn đầu kỳ</th>'+
+ return '<tr><th rowspan="2">Model</th><th rowspan="2">Brand</th><th rowspan="2">Loại</th><th rowspan="2">Trạng thái</th><th rowspan="2">Tồn hiện tại</th><th rowspan="2">Tồn đầu kỳ</th>'+
  keys.map(k=>'<th colspan="3">Tháng '+k.slice(5)+'/'+k.slice(0,4)+'</th>').join('')+
  '<th rowspan="2">Dự kiến về</th></tr><tr>'+keys.map(()=>'<th>P</th><th>S</th><th>I</th>').join('')+'</tr>';
 }
-let inboundOrders=JSON.parse(localStorage.getItem('midea_inbound_po_v11')||'[]');
-for(const order of inboundOrders)normalizeModels(order.lines||[]);
-function saveInboundOrders(){localStorage.setItem('midea_inbound_po_v11',JSON.stringify(inboundOrders))}
-
-// PO mẫu được thêm một lần theo mã PO; không ghi đè PO người dùng đã tạo.
-const defaultPOs=[{"code": "PO-tháng 8", "status": "received", "lines": [{"model": "MH-HYIV3.6-SL-EU", "qty": 10, "price": 0}, {"model": "MH-HYIV5.0-SL-EU", "qty": 50, "price": 0}, {"model": "MH-HYIV6.0-SL-EU", "qty": 80, "price": 0}, {"model": "MH-HYIV20.0-TH", "qty": 5, "price": 0}, {"model": "MH-BAT5.0-LRA", "qty": 35, "price": 0}, {"model": "MH-HYIV6.0-SHE", "qty": 40, "price": 0}, {"model": "MH-BAT5.0-HPE-G", "qty": 35, "price": 0}, {"model": "MH-BASE-S1", "qty": 20, "price": 0}]}, {"code": "PO-tháng 9 đợt 1", "status": "pending", "lines": [{"model": "MEI2-HS6L", "qty": 20, "price": 0}, {"model": "MEI2-HS10L", "qty": 20, "price": 0}, {"model": "MEI2-HS12L", "qty": 20, "price": 0}, {"model": "MEB2-B16L-INT", "qty": 60, "price": 0}, {"model": "MEI2-HT15H", "qty": 10, "price": 0}, {"model": "MEI2-HT20H", "qty": 10, "price": 0}, {"model": "MEI2-HT25H", "qty": 10, "price": 0}, {"model": "MEI2-HT30H", "qty": 10, "price": 0}]}, {"code": "PO-tháng 9 đợt 2", "status": "pending", "lines": [{"model": "ME-BAT-5.0-HS", "qty": 100, "price": 0}, {"model": "ME-MB-1000V/100A", "qty": 40, "price": 0}]}, {"code": "PO-tháng 10", "status": "pending", "lines": [{"model": "MEI2-HS6L", "qty": 50, "price": 0}, {"model": "MEI2-HS8L", "qty": 30, "price": 0}, {"model": "MEI2-HS10L", "qty": 30, "price": 0}, {"model": "MEI2-HS12L", "qty": 30, "price": 0}, {"model": "M-HT8L", "qty": 15, "price": 0}, {"model": "M-HT10L", "qty": 15, "price": 0}, {"model": "M-HT12L", "qty": 15, "price": 0}, {"model": "MEB2-B16L-INT", "qty": 50, "price": 0}]}, {"code": "PO-tháng 11", "status": "pending", "lines": [{"model": "MH-HYIV6.0-SL-EU", "qty": 100, "price": 0}, {"model": "MH-HYIV8.0-SL", "qty": 120, "price": 0}, {"model": "MH-HYIV10.0-SL", "qty": 70, "price": 0}, {"model": "MH-HYIV12.0-SL", "qty": 30, "price": 0}]}];
-function seedDefaultPOs(){
- let changed=false,transactionsChanged=false;
- defaultPOs.forEach((spec,i)=>{
-  if(inboundOrders.some(o=>String(o.code||'').trim().toLowerCase()===spec.code.toLowerCase()))return;
-  const id='seed-po-2026-'+(i+1);
-  const lines=spec.lines.map(l=>({...l}));
-  const date='2026-10-09';
-  const order={id,code:spec.code,date,supplier:'',eta:'',note:'PO theo danh sách tháng 8–11/2026',lines,status:spec.status,receivedDate:spec.status==='received'?date:null,
-   events:[{date:date+'T00:00:00',kind:'created'},...(spec.status==='received'?[{date:date+'T00:00:00',kind:'received',receivedDate:date}]:[])]};
-  inboundOrders.push(order);changed=true;
-  if(spec.status==='received'){
-   lines.forEach((l,j)=>{
-    if(T.some(t=>t.orderId===id&&t.model===l.model))return;
-    const product=P.find(p=>p.model===l.model);
-    const before=product?st(product):0;
-    T.push({id:id+'-'+(j+1),date,model:l.model,type:'IN',qty:l.qty,before,after:before+l.qty,user:'Nhập theo PO',wh:'Kho chính',note:'Nhận hàng từ '+spec.code,orderId:id});
-    transactionsChanged=true;
-   });
-  }
- });
- if(changed)saveInboundOrders();
- if(transactionsChanged)save();
-}
-seedDefaultPOs();
-
+let inboundOrders=[];
 function pendingQty(model){return inboundOrders.filter(o=>o.status==='pending').reduce((n,o)=>n+o.lines.filter(l=>l.model===model).reduce((a,l)=>a+Number(l.qty),0),0)}
 function inventoryStatus(p){
  const received=inboundOrders.filter(o=>o.status==='received'&&o.receivedDate&&o.lines.some(l=>l.model===p.model)).map(o=>o.receivedDate).sort().pop();
- const oldReceipt=modelTransactions(p.model).filter(x=>x.type==='IN'&&x.date).map(x=>x.date).sort().pop();
+ const oldReceipt=movements(p).filter(x=>x.type==='IN'&&x.date).map(x=>x.date).sort().pop();
  const last=[received,oldReceipt].filter(Boolean).sort().pop();
  if(last){const day=new Date(last+'T00:00:00'),expires=new Date(day);expires.setMonth(expires.getMonth()+1);
   if(new Date()>=day && new Date()<expires)return 'Mới về';
@@ -499,25 +467,26 @@ function inventoryStatus(p){
  if(pendingQty(p.model)>0||(statusMeta[p.model]||{}).incoming>0)return 'Sắp về';
  return 'Tồn kho';
 }
-function editIncoming(model){
+async function editIncoming(model){
  if(!requireWarehousePass())return;
  const cur=(statusMeta[model]||{}).incoming||0;
  const value=prompt('Số lượng hàng dự kiến về cho '+model+' (chưa cộng vào tồn kho):',String(cur));
  if(value===null)return;
  const n=Number(value);
  if(!Number.isInteger(n)||n<0)return alert('Số lượng phải là số nguyên không âm');
- statusMeta[model]={...(statusMeta[model]||{}),incoming:n};persistStatus();renderInv();
+ statusMeta[model]={...(statusMeta[model]||{}),incoming:n};if(await save())renderInv();
 }
 function renderInv(){
  const query=searchParts(E('search').value),b=E('bf').value,t=E('tf').value,f=E('sf').value,status=E('invStatus').value;
  const keys=monthKeys();
- E('psiHead').innerHTML=psiHeader(keys);
+ E('psiHead').innerHTML=session?psiHeader(keys):'<tr><th>Model</th><th>Hãng</th><th>Loại</th><th>Tồn hiện tại</th></tr>';
 
 
  const a=P.filter(p=>{const n=st(p),ps=inventoryStatus(p);return query.brand(p.brand)&&query.match([p.model,p.brand,p.type].join(' '))&&matchesRating(p.model,p,query.ratings)&&(!b||p.brand===b)&&(!t||p.type===t)&&(!f||(f==='low'&&n<=2)||(f==='zero'&&n===0)||(f==='ok'&&n>0))&&(!status||ps===status)});
  E('rows').innerHTML=a.map(p=>{
-  const stat=inventoryStatus(p),vals=keys.map(k=>{const x=psiAt(p,k);return '<td class="numcell">'+(x.i===null?'—':x.p)+'</td><td class="numcell">'+(x.i===null?'—':x.s)+'</td><td class="numcell" style="background:rgba(8,120,189,.06);font-weight:700">'+(x.i===null?'—':x.i)+'</td>'}).join('');
-  return '<tr><td><b>'+esc(p.model)+'</b></td><td>'+esc(p.brand)+'</td><td>'+esc(p.type)+'</td><td><span class="badge '+(stat==='Mới về'?'green':stat==='Sắp về'?'amber':'midea')+'">'+stat+'</span></td><td class="numcell">'+p.opening+'</td>'+vals+'<td class="numcell">'+(pendingQty(p.model)+Number((statusMeta[p.model]||{}).incoming||0))+'</td></tr>';
+  if(!session)return '<tr><td><b>'+esc(p.model)+'</b></td><td>'+esc(p.brand)+'</td><td>'+esc(p.type)+'</td><td class="numcell">'+st(p)+'</td></tr>';
+ const stat=inventoryStatus(p),vals=keys.map(k=>{const x=psiAt(p,k);return '<td class="numcell">'+(x.i===null?'—':x.p)+'</td><td class="numcell">'+(x.i===null?'—':x.s)+'</td><td class="numcell" style="background:rgba(8,120,189,.06);font-weight:700">'+(x.i===null?'—':x.i)+'</td>'}).join('');
+  return '<tr><td><b>'+esc(p.model)+'</b></td><td>'+esc(p.brand)+'</td><td>'+esc(p.type)+'</td><td><span class="badge '+(stat==='Mới về'?'green':stat==='Sắp về'?'amber':'midea')+'">'+stat+'</span></td><td class="numcell"><button class="edit-count" onclick="countStock('+P.indexOf(p)+')">'+st(p)+'</button></td><td class="numcell">'+p.opening+'</td>'+vals+'<td class="numcell">'+(pendingQty(p.model)+Number((statusMeta[p.model]||{}).incoming||0))+'</td></tr>';
  }).join('')||empty(7+keys.length*3);
 }
 
@@ -536,8 +505,8 @@ function addInboundLine(){
   const q=search.value.trim().toLowerCase(),selected=select.value;
   const matches=P.filter(p=>(p.model+' '+p.brand+' '+p.type).toLowerCase().includes(q));
   select.replaceChildren();
-  matches.forEach(p=>{const o=document.createElement('option');o.value=p.model;o.textContent=p.model+' — '+p.brand;select.appendChild(o)});
-  if(matches.some(p=>p.model===selected))select.value=selected;
+  matches.forEach(p=>{const o=document.createElement('option');o.value=String(P.indexOf(p));o.textContent=p.model+' — '+p.brand;select.appendChild(o)});
+  if(matches.includes(P[+selected]))select.value=selected;
   select.disabled=!matches.length;
   search.setCustomValidity(matches.length?'':'Không tìm thấy sản phẩm');
  }
@@ -549,18 +518,18 @@ function addInboundLine(){
  [qty,price,remove].forEach(el=>{const td=document.createElement('td');td.appendChild(el);tr.appendChild(td)});
  qty.oninput=price.oninput=updateInboundTotal;E('inboundLines').appendChild(tr);updateInboundTotal();
 }
-function inboundLineValues(){return [...E('inboundLines').querySelectorAll('tr')].map(tr=>({model:tr.querySelector('.inbound-model').value,qty:Number(tr.querySelector('.inbound-qty').value),price:Number(tr.querySelector('.inbound-price').value)||0}))}
+function inboundLineValues(){return [...E('inboundLines').querySelectorAll('tr')].map(tr=>({model:P[+tr.querySelector('.inbound-model').value]?.model,brand:P[+tr.querySelector('.inbound-model').value]?.brand,qty:Number(tr.querySelector('.inbound-qty').value),price:Number(tr.querySelector('.inbound-price').value)||0}))}
 function updateInboundTotal(){const lines=inboundLineValues();E('inboundTotal').textContent='Tổng SL: '+lines.reduce((a,l)=>a+l.qty,0)+' | Giá trị dự kiến: '+lines.reduce((a,l)=>a+l.qty*l.price,0).toLocaleString('vi-VN')+' VND'}
-E('inboundForm').onsubmit=e=>{
+E('inboundForm').onsubmit=async e=>{
  e.preventDefault();if(!requireWarehousePass())return;
  const lines=inboundLineValues();
  if(!lines.length||lines.some(l=>!P.some(p=>p.model===l.model)||!Number.isInteger(l.qty)||l.qty<=0||l.price<0))return alert('Kiểm tra số lượng và đơn giá.');
  const code=E('inboundCode').value.trim();
  if(inboundOrders.some(o=>o.code===code))return alert('Mã đơn đã tồn tại.');
- inboundOrders.push({id:'IB-'+Date.now(),code,date:E('inboundDate').value,supplier:E('inboundSupplier').value,eta:E('inboundETA').value,note:E('inboundNote').value,lines,status:'pending',receivedDate:null,events:[{date:new Date().toISOString(),kind:'created'}]});
- saveInboundOrders();closeInboundPO();render();renderHist();
+ inboundOrders.push({id:'IB-'+crypto.randomUUID(),code,date:E('inboundDate').value,supplier:E('inboundSupplier').value,eta:E('inboundETA').value,note:E('inboundNote').value,lines,status:'pending',receivedDate:null,events:[{date:new Date().toISOString(),kind:'created'}]});
+ if(await save()){closeInboundPO();render()}
 };
-function receiveInbound(id){
+async function receiveInbound(id){
  if(!requireWarehousePass())return;
  const order=inboundOrders.find(o=>o.id===id);
  if(!order||order.status!=='pending')return;
@@ -570,13 +539,13 @@ function receiveInbound(id){
  if(order.lines.some(l=>!P.some(p=>p.model===l.model)||!Number.isInteger(Number(l.qty))||Number(l.qty)<=0))return alert('Đơn chứa sản phẩm hoặc số lượng không hợp lệ.');
  if(!confirm('Xác nhận ĐÃ VỀ HÀNG cho toàn bộ '+order.lines.length+' dòng sản phẩm? Tồn kho sẽ được cộng ngay.'))return;
  // One transaction per line; no stock change while pending.
- order.lines.forEach((l,i)=>{const product=P.find(p=>p.model===l.model);if(!product)return;
-  const before=st(product);T.push({id:order.code+'-'+(i+1),date:receivedDate,model:l.model,type:'IN',qty:l.qty,before,after:before+l.qty,user:'Nhập theo PO',wh:'Kho chính',note:'Nhận hàng từ '+order.code,orderId:order.id});
+ order.lines.forEach((l,i)=>{const product=P.find(p=>p.model===l.model&&p.brand===l.brand);if(!product)return;
+  const before=st(product);T.push({id:order.id+'-'+(i+1),date:receivedDate,model:l.model,brand:l.brand,type:'IN',qty:l.qty,before,after:before+l.qty,user:'Nhập theo PO',wh:'Kho chính',note:'Nhận hàng từ '+order.code,orderId:order.id});
  });
  order.status='received';order.receivedDate=receivedDate;order.events=order.events||[];order.events.push({date:new Date().toISOString(),kind:'received',receivedDate});
- save();saveInboundOrders();render();renderHist();
+ if(await save())render();
 }
-function deleteInbound(id){
+async function deleteInbound(id){
  if(!requireWarehousePass())return;
  const idx=inboundOrders.findIndex(o=>o.id===id);
  if(idx<0)return alert('Không tìm thấy đơn PO.');
@@ -594,7 +563,7 @@ function deleteInbound(id){
  if(!confirm('Xóa TOÀN BỘ PO '+order.code+' ('+order.lines.length+' dòng, '+order.lines.reduce((n,l)=>n+Number(l.qty),0)+' sản phẩm)?'+detail))return;
  T=T.filter(t=>t.orderId!==id);
  inboundOrders.splice(idx,1);
- save();saveInboundOrders();render();renderHist();
+ if(await save())render();
 }
 function renderInboundOrders(){
  E('inboundRows').innerHTML=inboundOrders.slice().reverse().map(o=>{
@@ -636,17 +605,184 @@ function renderHist(){
  events.sort((a,b)=>String(b.e.date).localeCompare(String(a.e.date)));
  E('orderHistoryRows').innerHTML=events.map(({o,e})=>'<tr><td>'+esc(e.kind==='received'?(e.receivedDate||e.date):e.date)+'</td><td><b>'+esc(o.code)+'</b></td><td>'+(e.kind==='created'?'Tạo đơn nhập':'Xác nhận đã về hàng (toàn đơn)')+'</td><td>'+o.lines.map(l=>esc(l.model)+' × '+l.qty).join('<br>')+'</td><td>'+o.lines.reduce((n,l)=>n+l.qty,0)+'</td><td>'+(o.status==='pending'?'Chờ về hàng':'Đã về hàng')+'</td></tr>').join('')||empty(6);
 }
-function renderReport(){let r={};T.forEach(x=>{let p=P.find(p=>p.model===x.model),b=p?p.brand:'Khác';r[b]??={i:0,o:0};r[b][x.type==='IN'?'i':'o']+=+x.qty});E('rb').innerHTML=Object.entries(r).map(([b,v])=>'<div style="padding:10px 0;border-bottom:1px solid var(--ln)"><b>'+esc(b)+'</b><div class="mut">Nhập '+v.i+' · Xuất '+v.o+'</div></div>').join('')||'<div class="empty">Chưa có giao dịch</div>';let top=P.map(p=>({p,n:st(p)})).sort((a,b)=>b.n-a.n).slice(0,8);E('top').innerHTML=top.map(x=>'<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln)"><span>'+esc(x.p.model)+'</span><b>'+x.n+'</b></div>').join('');E('rs').textContent=P.reduce((a,p)=>a+st(p),0);E('rp').textContent=P.filter(p=>st(p)>0).length;E('rz').textContent=P.filter(p=>st(p)<=0).length}
-function requireWarehousePass(){return window.prompt('Nhập mật khẩu xác nhận thao tác kho:')==='mideahvacvn'}
-function openTx(model){if(!requireWarehousePass())return;fill();if(model)E('product').value=model;E('date').value=new Date().toISOString().slice(0,10);E('form').reset();E('date').value=new Date().toISOString().slice(0,10);if(model)E('product').value=model;E('type').value='OUT';E('type').disabled=true;E('modal').classList.add('show')}
+function renderReport(){let r={};T.forEach(x=>{let p=P.find(p=>p.model===x.model&&p.brand===x.brand),b=p?p.brand:'Khác';r[b]??={i:0,o:0};r[b][x.type==='IN'?'i':'o']+=+x.qty});E('rb').innerHTML=Object.entries(r).map(([b,v])=>'<div style="padding:10px 0;border-bottom:1px solid var(--ln)"><b>'+esc(b)+'</b><div class="mut">Nhập '+v.i+' · Xuất '+v.o+'</div></div>').join('')||'<div class="empty">Chưa có giao dịch</div>';let top=P.map(p=>({p,n:st(p)})).sort((a,b)=>b.n-a.n).slice(0,8);E('top').innerHTML=top.map(x=>'<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln)"><span>'+esc(x.p.model)+'</span><b>'+x.n+'</b></div>').join('');E('rs').textContent=P.reduce((a,p)=>a+st(p),0);E('rp').textContent=P.filter(p=>st(p)>0).length;E('rz').textContent=P.filter(p=>st(p)<=0).length}
+const stockAPI='https://kho-midea-energy-vn.huedmeter256.chatgpt.site';
+let session='',revision=-1,writing=false,fetchId=0,verified=null;
+const stockLabel=message=>E('syncNote').textContent=message;
+const readyLabel=()=>stockLabel((session?'Quản lý · ':'')+'Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN'));
+async function requestStock(path,body,token=session){
+ const headers={};
+ if(token)headers['X-Warehouse-Session']=token;
+ if(body)headers['Content-Type']='application/json';
+ const res=await fetch(stockAPI+path,{method:body?'POST':'GET',credentials:'omit',headers,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(20000)});
+ if(!res.ok)throw Object.assign(new Error(),{status:res.status});
+ return res.json();
+}
+function packStock(){return {opening:P.map(p=>p.opening),tx:T,orders:inboundOrders,meta:statusMeta}}
+function showStock(state){
+ P=initial.map((p,i)=>({...p,opening:state.opening[i]}));T=state.tx;inboundOrders=state.orders;statusMeta=state.meta;
+ indexedTransactions=null;
+ if(warehouseInitialized)render();
+ window.dispatchEvent(new Event('warehouse-data'));
+}
+function publicMode(){
+ session='';fetchId++;revision=-1;verified=null;
+ document.body.classList.remove('manager');
+ E('authButton').textContent='Quản lý kho';
+ closeTx();closeInboundPO();
+ E('mkModal')?.classList.remove('show');
+ showStock({opening:initial.map(p=>p.opening),tx:[],orders:[],meta:{}});
+ if(document.body.classList.contains('warehouse'))document.querySelector('[data-p=inv]').click();
+}
+async function refreshStock(force=false){
+ if(writing||(!force&&document.hidden))return;
+ const id=++fetchId;
+ try{
+  const r=await requestStock(session?'/state':'/stock');
+  if(id!==fetchId||writing)return;
+  if(r.rev!==revision||force){
+   const state=session?r.state:{opening:r.counts,tx:[],orders:[],meta:{}};
+   if(state.opening.length!==initial.length)throw Error();
+   if(session&&!force&&document.querySelector('#modal.show,#inboundModal.show'))return stockLabel('Kho vừa thay đổi. Khi lưu, hệ thống sẽ tự đối chiếu số mới.');
+   revision=r.rev;verified=structuredClone(state);showStock(state);
+  }
+  readyLabel();
+ }catch(err){
+  if(id!==fetchId)return;
+  if(err.status===401){publicMode();refreshStock(true);return}
+  stockLabel('Mất kết nối · '+(revision<0?'Số chốt Excel 29/12/2026':'Đang hiển thị lần đồng bộ gần nhất'));
+ }
+}
+function requireWarehousePass(){
+ if(!session){E('loginBox').showModal();return false}
+ if(writing||revision<0){alert('Hãy chờ đồng bộ kho.');return false}
+ return true;
+}
+// Apply only this browser's changes over the latest committed snapshot.
+function reconcile(base,local,server){
+ const next=structuredClone(server),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const conflict=reason=>{throw Object.assign(new Error(reason),{reason})};
+ const received=new Set();
+ for(const old of base.orders){
+  const change=local.orders.find(o=>o.id===old.id);
+  if(same(change,old))continue;
+  const i=next.orders.findIndex(o=>o.id===old.id),remote=next.orders[i];
+  if(change?.status==='received'&&remote?.status==='received'&&same(remote.lines,change.lines)){
+   received.add(old.id);continue;
+  }
+  if(!change&&!remote)continue;
+  if(!same(old,remote))conflict('Đơn '+old.code+' đã được cập nhật. Kiểm tra trạng thái mới trước khi sửa.');
+  if(change)next.orders[i]=change;else next.orders.splice(i,1);
+ }
+ for(const o of local.orders){
+  if(base.orders.some(v=>v.id===o.id))continue;
+  if(next.orders.some(v=>v.code===o.code||v.id===o.id))conflict('Mã PO '+o.code+' đã tồn tại. Vui lòng kiểm tra đơn trước khi nhập.');
+  next.orders.push(o);
+ }
+ const keep=new Set(local.tx.map(t=>t.id)),prior=new Set(base.tx.map(t=>t.id));
+ next.tx=next.tx.filter(t=>!prior.has(t.id)||keep.has(t.id));
+ const balances=initial.map((p,i)=>next.opening[i]);
+ const index=t=>initial.findIndex(p=>p.brand===t.brand&&p.model===t.model);
+ for(const t of next.tx)balances[index(t)]+=(t.type==='IN'?1:-1)*t.qty;
+ for(const t of local.tx){
+  if(prior.has(t.id)||received.has(t.orderId))continue;
+  const i=index(t),before=balances[i];
+  if(next.tx.some(x=>x.id===t.id))conflict('Trùng mã phiếu '+t.id+'. Vui lòng kiểm tra lịch sử.');
+  if(t.id.startsWith('DC-')&&t.before!==before){
+   if(t.after===before)continue;
+   if(!confirm(t.model+' vừa thay đổi từ '+t.before+' thành '+before+'. Vẫn chốt tồn ở '+t.after+'?'))conflict('Đã giữ số tồn mới nhất.');
+  }
+  const after=t.id.startsWith('DC-')?t.after:before+(t.type==='IN'?t.qty:-t.qty);
+  if(after<0)conflict(t.model+' chỉ còn '+before+'. Không đủ để xuất '+t.qty+'.');
+  next.tx.push({...t,before,after,qty:Math.abs(after-before),type:after>before?'IN':'OUT'});
+  balances[i]=after;
+ }
+ if(balances.some(n=>n<0))conflict('Hàng đã được xuất. Không đủ tồn để hoàn tác phiếu nhập.');
+ for(const key of Object.keys(local.meta))if(!same(local.meta[key],base.meta[key])){
+  if(!same(server.meta[key],base.meta[key]))conflict('Số dự kiến về của '+key+' vừa thay đổi. Vui lòng kiểm tra lại.');
+  next.meta[key]=local.meta[key];
+ }
+ return next;
+}
+async function save(){
+ if(!requireWarehousePass())return false;
+ writing=true;fetchId++;indexedTransactions=null;stockLabel('Đang lưu lên máy chủ…');
+ const local=structuredClone(packStock()),base=verified;
+ let state=local;
+ try{
+  for(let i=0;i<5;i++){
+   try{
+    const r=await requestStock('/state',{rev:revision,state});
+    revision=r.rev;verified=state;
+    if(i)showStock(structuredClone(verified));else window.dispatchEvent(new Event('warehouse-data'));
+    readyLabel();return true;
+   }catch(err){
+    if(err.status!==409)throw err;
+    const latest=await requestStock('/state');
+    revision=latest.rev;verified=latest.state;
+    state=reconcile(base,local,verified);
+    if(JSON.stringify(state)===JSON.stringify(verified)){
+     showStock(structuredClone(verified));stockLabel('Đã được ghi nhận trước đó · Không cộng trùng');return true;
+    }
+   }
+  }
+  throw Object.assign(new Error(),{reason:'Kho đang cập nhật liên tục. Hãy kiểm tra số tồn rồi lưu lại.'});
+ }catch(e){
+  showStock(structuredClone(verified));
+  const msg=e.reason||(e.status===401?'Phiên đã hết hạn. Vui lòng đăng nhập lại.':e.status===422?'Số lượng hoặc giao dịch không hợp lệ.':'Chưa xác nhận được lần lưu. Kiểm tra lịch sử trước khi thử lại.');
+  stockLabel(msg);alert(msg);
+  if(e.status===401)publicMode();
+  setTimeout(()=>refreshStock(true),0);return false;
+ }finally{writing=false}
+}
+E('authButton').onclick=async()=>{
+ if(writing)return;
+ if(!session){E('loginBox').showModal();return}
+ const old=session;publicMode();refreshStock(true);
+ await requestStock('/logout',{},old).catch(()=>{});
+};
+E('loginForm').onsubmit=async event=>{
+ event.preventDefault();
+ const password=E('stockPassword').value;
+ E('stockPassword').value='';E('authSubmit').disabled=true;E('loginMsg').textContent='Đang xác thực…';
+ try{
+  const r=await requestStock('/login',{password},'');
+  if(!E('loginBox').open)return;
+  session=r.token;revision=-1;await refreshStock(true);
+  if(revision<0||!session){publicMode();throw Error()}
+  E('loginBox').close();E('loginMsg').textContent='';
+  document.body.classList.add('manager');E('authButton').textContent='Đăng xuất';
+  document.querySelector('[data-p=dash]').click();
+ }catch(e){E('loginMsg').textContent=e.status===401?'Mật khẩu không đúng.':e.status===429?'Thử lại sau 15 phút.':'Không kết nối được với kho.'}
+ finally{E('authSubmit').disabled=false}
+};
+E('syncBtn').onclick=()=>refreshStock(true);
+E('legacyBtn').onclick=()=>{
+ if(!requireWarehousePass())return;
+ const older=Object.fromEntries(['midea_p2','midea_t2','midea_inbound_po_v11','midea_status_v9'].map(k=>[k,JSON.parse(localStorage.getItem(k)||'null')]));
+ if(!Object.values(older).some(Boolean))return alert('Trình duyệt này không có dữ liệu kho cũ.');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(older)],{type:'application/json'}));a.download='Kho-cu-doi-chieu.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+};
+function adjust(p,n,note){
+ const before=st(p);if(n===before)return;
+ T.push({id:'DC-'+crypto.randomUUID(),model:p.model,brand:p.brand,date:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}),type:n>before?'IN':'OUT',qty:Math.abs(n-before),before,after:n,user:'Quản lý kho',wh:'Kho chính',note});
+}
+async function countStock(i){
+ if(!requireWarehousePass())return;
+ const p=P[i],v=prompt('Tồn thực tế · '+p.brand+' '+p.model,String(st(p)));
+ if(v===null||v.trim()==='')return;
+ if(!Number.isSafeInteger(+v)||+v<0)return alert('Cần nhập số nguyên không âm.');
+ if(+v===st(p)||!confirm('Điều chỉnh '+p.model+' từ '+st(p)+' thành '+v+'?'))return;
+ adjust(p,+v,'Kiểm kê thực tế');if(await save())render();
+}
+function openTx(model){if(!requireWarehousePass())return;fill();if(model)E('product').value=P.findIndex(p=>p.model===model);E('date').value=new Date().toISOString().slice(0,10);E('form').reset();E('date').value=new Date().toISOString().slice(0,10);if(model)E('product').value=P.findIndex(p=>p.model===model);E('type').value='OUT';E('type').disabled=true;E('modal').classList.add('show')}
 function closeTx(){E('modal').classList.remove('show')}
-E('form').onsubmit=e=>{e.preventDefault();if(!requireWarehousePass())return;let model=E('product').value,type='OUT',qty=+E('qty').value,p=P.find(x=>x.model===model),before=st(p);if(type==='OUT'&&qty>before){alert('Không đủ tồn kho để xuất. Tồn hiện tại: '+before);return}let id=(type==='IN'?'PN-':'PX-')+Date.now();T.push({id,date:E('date').value,model,type,qty,before,after:before+(type==='IN'?qty:-qty),user:E('user').value,wh:E('wh').value,note:E('note').value});save();closeTx();render()}
-function del(i){if(T[i]&&T[i].orderId)return alert('Giao dịch thuộc đơn nhập PO đã hoàn tất, không thể xóa riêng.');if(!requireWarehousePass())return;if(confirm('Xóa phiếu? Tồn kho sẽ tự tính lại.')){T.splice(i,1);save();render()}}
-function resetAll(){if(!requireWarehousePass())return;if(confirm('Xóa toàn bộ giao dịch và khôi phục tồn ban đầu?')){P=initial.map(x=>({...x}));T=[];inboundOrders=[];saveInboundOrders();save();render()}}
+E('form').onsubmit=async e=>{e.preventDefault();if(!requireWarehousePass())return;let p=P[+E('product').value],model=p.model,type='OUT',qty=+E('qty').value,before=st(p);if(type==='OUT'&&qty>before){alert('Không đủ tồn kho để xuất. Tồn hiện tại: '+before);return}let id='PX-'+Date.now()+'-'+crypto.randomUUID().slice(0,6);T.push({id,date:E('date').value,model,brand:p.brand,type,qty,before,after:before+(type==='IN'?qty:-qty),user:E('user').value,wh:E('wh').value,note:E('note').value});if(await save()){closeTx();render()}}
+async function del(i){if(T[i]&&T[i].orderId)return alert('Giao dịch thuộc đơn nhập PO đã hoàn tất, không thể xóa riêng.');if(!requireWarehousePass())return;if(confirm('Xóa phiếu? Tồn kho sẽ tự tính lại.')){T.splice(i,1);if(await save())render()}}
 async function exportX(){
  let XLSX;
  try{XLSX=await loadWorkbookLib('XLSX')}catch(err){alert(err.message);return}
- const keys=monthKeys(),headers=['Model','Brand','Product type','Capacity','Grid type','IP','Trạng thái','Tồn gốc (08/2026)'];
+ const keys=monthKeys(),headers=['Model','Brand','Product type','Capacity','Grid type','IP','Trạng thái','Tồn chốt (29/12/2026)'];
  keys.forEach(k=>{headers.push(k+' P',k+' S',k+' I')});
  headers.push('Dự kiến về','Tồn hiện tại');
  const data=[headers];
@@ -701,7 +837,7 @@ async function exportX(){
  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(inboundOrders.flatMap(o=>o.lines.map(l=>({PO:o.code,NgayTao:o.date,NhaCungCap:o.supplier,DuKien:o.eta,NgayNhan:o.receivedDate,TrangThai:o.status==='pending'?'Chờ về hàng':'Đã về hàng',Model:l.model,SoLuong:l.qty,DonGia:l.price})))),'Đơn nhập kho');
  XLSX.writeFile(wb,'Midea_Warehouse_Thong_Ke_Model_'+keys[0]+'_den_'+keys[keys.length-1]+'.xlsx');
 }
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));E(b.dataset.p).classList.remove('hidden');E('title').textContent={dash:'Tổng quan kho',inv:'Tồn kho',tx:'Nhập / Xuất',hist:'Lịch sử',report:'Báo cáo',marketing:'Vật phẩm Marketing',products:'Sản phẩm',po:'Hỗ trợ tạo PO',data:'Dữ liệu'}[b.dataset.p]});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{if(!session&&b.dataset.p!=='inv')return;document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));E(b.dataset.p).classList.remove('hidden');E('title').textContent={dash:'Tổng quan kho',inv:'Tồn kho',tx:'Nhập / Xuất',hist:'Lịch sử',report:'Báo cáo',marketing:'Vật phẩm Marketing',products:'Sản phẩm',po:'Hỗ trợ tạo PO',data:'Dữ liệu'}[b.dataset.p]});
 ['search','bf','tf','sf','invStatus'].forEach(id=>E(id).addEventListener(id==='search'?'input':'change',renderInv));
 E('file').onchange=async e=>{
  const input=e.target,f=input.files[0];input.value='';
@@ -709,7 +845,24 @@ E('file').onchange=async e=>{
  input.disabled=true;
  try{
   const [XLSX,bytes]=await Promise.all([loadWorkbookLib('XLSX'),f.arrayBuffer()]);
-  let w=XLSX.read(bytes,{type:'array'}),a=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{defval:''}),m=a.map(x=>({model:x.Model||x.model||'',brand:x.Brand||x.brand||'',type:x['Product type']||'',grid:x['Grid type']||'',capacity:x.Capacity||'',battery:x['Battery type']||'',ip:x.IP||'',opening:+(x.Inventory||x['Tồn đầu']||0)})).filter(x=>x.model);if(m.length){P=inventoryRows(m);save();render();alert('Đã nhập '+m.length+' sản phẩm')}
+  const w=XLSX.read(bytes,{type:'array'}),a=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{defval:''});
+  const brands=[...new Set(a.map(x=>String(x.Brand||x.brand||'').trim()).filter(Boolean))];
+  const brand=brands.length>1?prompt('Chọn hãng cần cập nhật: '+brands.join(', '),brands.find(b=>f.name.toLowerCase().includes(b.toLowerCase()))||''):brands[0];
+  if(brands.length>1&&!brands.includes(brand))return;
+  const changes=[],seen=new Set();
+  for(const x of a){
+   if(brand&&String(x.Brand||x.brand||'').trim()!==brand)continue;
+   const model=warehouseCode(String(x.Model||x.model||'').trim());
+   if(!model)continue;
+   const found=P.filter(p=>p.model===model&&(!brand||p.brand===brand));
+   const n=x['Tồn hiện tại']??x['Tồn kho hiện tại']??x.Inventory??x['Tồn đầu'];
+   if(found.length!==1||seen.has(model)||!String(n??'').trim()||!Number.isSafeInteger(+n)||+n<0)throw Error('Kiểm tra model và số lượng: '+model);
+   seen.add(model);if(st(found[0])!==+n)changes.push([found[0],+n]);
+  }
+  if(!changes.length)return alert('Không có thay đổi tồn kho.');
+  if(!confirm('Chốt tồn '+(brand||'')+' cho '+changes.length+' mã? Các mã khác và lịch sử được giữ nguyên.'))return;
+  for(const [p,n] of changes)adjust(p,n,'Kiểm kê từ Excel');
+  if(await save()){render();alert('Đã đồng bộ '+changes.length+' mã.')}
  }catch(err){alert('Không nhập được dữ liệu Excel. '+err.message)}
  finally{input.disabled=false}
 };
@@ -721,6 +874,10 @@ let warehouseInitialized=false;
 window.ensureWarehouse=function ensureWarehouse(){
  if(warehouseInitialized)return;
  poSetDate();renderPO();render();
+ if(!session)document.querySelector('[data-p=inv]').click();
  warehouseInitialized=true;
 };
-</script><script src="products/library.js?v=38a"></script></body></html>
+refreshStock(true);
+setInterval(refreshStock,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStock()});
+</script><script src="products/library.js?v=39a"></script></body></html>

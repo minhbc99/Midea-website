@@ -249,8 +249,8 @@ async function loadSection(id, name){
  root.dataset.started='1';root.textContent='Đang tải…';
  try{
   const style=document.createElement('link');
-  style.rel='stylesheet';style.href='products/'+name+'.css?v=38a';document.head.append(style);
-  const module=await import('./'+name+'.js?v=38a');
+  style.rel='stylesheet';style.href='products/'+name+'.css?v=39a';document.head.append(style);
+  const module=await import('./'+name+'.js?v=39a');
   root.replaceChildren();
   module.mount(root,{pic,stockFor,getData:()=>data,models:()=>P,openProfile:g=>{if(g)details(g)}});
  }catch(err){
@@ -331,12 +331,7 @@ q.oninput=()=>{
   previousMode=null;segment=b.dataset.segment;filter=q.value='';brand.selectedIndex=0;mode=0;header()
  };
 
-window.addEventListener('storage',e=>{
- if(e.storageArea!==localStorage||!['midea_p2','midea_t2'].includes(e.key))return;
- const products=JSON.parse(localStorage.getItem('midea_p2')||'null')||initial.map(x=>({...x}));
- const transactions=JSON.parse(localStorage.getItem('midea_t2')||'[]');
- if(!Array.isArray(products)||!Array.isArray(transactions))return;
- P=inventoryRows(products);T=normalizeModels(transactions);
+window.addEventListener('warehouse-data',()=>{
  $('#solar').dispatchEvent(new Event('solar-data'));
  if(page==='products'){
   render();

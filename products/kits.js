@@ -95,7 +95,7 @@ export function controls(ctx,{kit:k,choices},max,allowNoBattery=true){
  const card=(item,n,label)=>'<button type="button" class="kit-card" data-profile="'+item.g.id+'">'+ctx.pic(item.g,false)+'<span>'+label+' · '+item.brand+'<b>'+n+' × '+item.model+'</b>'+item.g.name+' · '+fmt(item.kw||item.kwh)+(item.kw?' kW':' kWh/pack')+'<em>'+stock(item,n)+' · Xem hồ sơ ↗</em></span></button>';
  const opt=(v,t,on)=>'<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>';
  return '<section class="kit"><h2>Cấu hình thiết bị</h2><div class="kit-mode">'+['Tự động','Tự chọn'].map((s,i)=>'<button type="button" data-mode-kit="'+i+'" aria-pressed="'+(+k.manual===i)+'">'+s+'</button>').join('')+'</div>'+
- '<p>Ưu tiên bộ đủ hàng trong Kho trên thiết bị này, cùng hãng và đúng số pha.</p>'+
+ '<p>Ưu tiên bộ đủ hàng trong Kho chung, cùng hãng và đúng số pha.</p>'+
  (k.manual?'<div class="kit-fields"><label>Số tấm × '+k.wp+' Wp (tối đa '+max+')<input data-kit="count" type="number" min="1" step="1" max="'+max+'" value="'+k.count+'"></label>'+
  (allowNoBattery?'<label>Lưu trữ<select data-kit="storage">'+opt(0,'Không pin',!k.useBattery)+opt(1,'Có pin',k.useBattery)+'</select></label>':'')+
  (k.inv?'<label class="kit-wide">Inverter<select data-kit="model">'+choices.map(c=>opt(c.inv.model,c.inv.brand+' · '+c.inv.model+' · '+fmt(c.inv.kw)+' kW'+(c.enough?' · Đủ bộ':c.inv.stock>0?' · Có inverter':' · Kiểm tra hàng'),c.inv===k.inv)).join('')+'</select></label>':'')+
