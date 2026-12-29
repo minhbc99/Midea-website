@@ -1,7 +1,7 @@
-import {notice,support} from './support.js?v=36a';
-import {regions} from './regions.js?v=36a';
-import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=36a';
-import {size,parse} from './sizing.js?v=36a';
+import {notice,support} from './support.js?v=37a';
+import {regions} from './regions.js?v=37a';
+import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=37a';
+import {size,parse} from './sizing.js?v=37a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),money=n=>fmt(n,0)+' đ';
 export function mount(root,ctx){
  const $=s=>root.querySelector(s);

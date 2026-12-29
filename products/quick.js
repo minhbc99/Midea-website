@@ -1,7 +1,7 @@
-import {notice,support} from './support.js?v=36a';
-import {choose,controls,capacity,bind,savePDF} from './kits.js?v=36a';
-import {regions} from './regions.js?v=36a';
-import {estimate,area,roofs,types} from './estimate.js?v=36a';
+import {notice,support} from './support.js?v=37a';
+import {choose,controls,capacity,bind,savePDF} from './kits.js?v=37a';
+import {regions} from './regions.js?v=37a';
+import {estimate,area,roofs,types} from './estimate.js?v=37a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),cash=n=>fmt(n,0)+' đ';
 const btn=(a,t,c='')=>`<button type="button" data-q="${a}" class="${c}">${t}</button>`;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
@@ -130,7 +130,7 @@ export function mount(root,ctx){
  await savePDF({kit:data.kit,site:data.site},$('#qstatus'));return;
  }
  if(k==='adv'){
- const {mount:advanced}=await import('./calculator.js?v=36a');
+ const {mount:advanced}=await import('./calculator.js?v=37a');
  w.hidden=true;adv.hidden=false;
  if(!$('#sc-input'))advanced($('#qbody'),ctx);
  if(step>0&&x.bill>0&&x.roof>0&&x.roof<=1e5){

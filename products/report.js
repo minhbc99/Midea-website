@@ -55,7 +55,7 @@ export async function download({site,kit}){
  const pair=!site.battery?[53,54]:stack?(qty>=3?[55]:[58,59]):
   large?[53,54]:qty>=4?[52]:qty>=2?[54,53]:[53,54];
  const [logo,house,app,qr,photos,module,roof,inverter,battery]=await Promise.all([
-  ...['partner','house','app','qr'].map(n=>image('solar/'+n)),
+  ...['partner','home3d','app','qr'].map(n=>image('solar/'+n)),
   Promise.all(pair.map(n=>image('solar/'+n))),
   image('module'),image('roof'),photo(inv),photo(bat)
  ]);
@@ -87,7 +87,21 @@ export async function download({site,kit}){
  const dark='#062e50',green='#007761';
  // Keep the supplied partnership artwork together at its original aspect ratio.
  round(58,42,636,300,36,null,()=>g.drawImage(logo,210,40,870,410,58,42,636,300));
- round(714,42,716,300,36,null,()=>crop(house,714,42,716,300,.04));
+ // Only the house from the app, with figures for the current proposal.
+ round(714,42,716,300,36,'#eff8f5',()=>{
+  g.drawImage(house,714,42,451,300);
+  rect(1149,42,35,300,gradient(1149,0,1184,0,[0,'#eff8f500'],[1,'#eff8f5']));
+  function label(x,y,cy,name,value,color){
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+36,cy);g.lineTo(1172,cy);
+   g.lineWidth=3;g.strokeStyle=color;g.stroke();
+   dot(x,y,10,white);dot(x,y,7,color);
+   text(name,1190,cy-5,26,muted,false,224);
+   text(value,1190,cy+31,30,ink,true,224);
+  }
+  label(958,101,90,'Tấm pin',fmt(kw)+' kWp',blue);
+  label(993,207,184,'Biến tần',inv?fmt(inv.kw)+' kW':'Cần khảo sát',blue);
+  label(984,294,278,'Pin lưu trữ',stored?f(site.battery)+' kWh':'Không dùng',stored?green:muted);
+ });
  round(58,362,1372,116,32,dark);
  text('Điện mặt trời '+fmt(kw)+' kWp',90,411,40,white,true,840);
  right(site.place,1398,411,36,white,460,true);
