@@ -60,6 +60,37 @@ export function choose(ctx,{phase,count,wp,need,load=0,brand='both',backup=false
 }
 export const summary=k=>k.inv?k.inv.brand+' '+k.inv.model+(k.bat?' + '+k.qty+' × '+k.bat.model:''):'Cần chọn riêng';
 export const capacity=k=>k.bat?+(k.qty*k.bat.kwh).toFixed(2):0;
+// Prices live only in this calculator session. A different model must not
+// silently inherit a quote that belonged to another device.
+const dong=n=>Math.round(n).toLocaleString('vi-VN')+' đ';
+function updateCost(k){
+ const {book,items,saving,quote}=k.pricing;
+ const lines=book.unit?items:[['total',1,'Tổng giá thiết bị']];
+ const values=lines.map(([key,n])=>(book[key]||0)*n);
+ const partial=values.some(Boolean)&&!values.every(Boolean);
+ const total=values.every(Boolean)?values.reduce((a,b)=>a+b,0):!partial?quote:0;
+ const months=Math.round(saving)>0?Math.ceil(Math.round(total)/Math.round(saving)):0;
+ const duration=months?[Math.floor(months/12)?Math.floor(months/12)+' năm':'',months%12?months%12+' tháng':''].filter(Boolean).join(' '):'Chưa thể hoàn vốn';
+ k.pay=total?{total,saving,duration,package:!values.some(Boolean)}:null;
+ if(partial)return 'Nhập đủ đơn giá để tính hoàn vốn. PDF sẽ bỏ qua mục này nếu còn thiếu giá.';
+ if(!total)return '';
+ return (k.pay.package?'Báo giá hệ thống':'Tổng giá thiết bị')+' '+dong(total)+' · Tiết kiệm '+dong(saving)+'/tháng · Hoàn vốn đơn giản ước tính '+duration+'.';
+}
+export function prices(k,book,saving,quote=0){
+ const items=[['panel'+k.wp,k.count,'Tấm '+k.wp+' Wp']];
+ if(k.inv)items.push(['inv'+k.inv.model,1,k.inv.model]);
+ if(k.bat)items.push(['bat'+k.bat.model,k.qty,k.bat.model]);
+ const signature=JSON.stringify(items);
+ if(book.signature!==signature){delete book.total;book.signature=signature}
+ const canSplit=k.inv&&(!k.useBattery||k.bat);
+ if(!canSplit)book.unit=false;
+ k.pricing={items,book,saving,quote};
+ const field=([key,n,label],i)=>'<label class="'+(!book.unit||i===2?'kit-wide':'')+'">'+label+(book.unit?' × '+n:'')+' (đ)<input inputmode="numeric" autocomplete="off" data-price="'+i+'" placeholder="'+(book.unit?'Đơn giá':'Nhập tổng giá')+'" value="'+(book[key]||'')+'"></label>';
+ return '<div class="kit-prices"><strong>Giá thiết bị · Tùy chọn</strong>'+
+ (canSplit?'<div class="kit-mode">'+['Tổng giá','Đơn giá từng loại'].map((name,i)=>'<button type="button" data-price-mode="'+i+'" aria-pressed="'+(!!book.unit===!!i)+'">'+name+'</button>').join('')+'</div>':'')+
+ '<div class="kit-fields">'+(book.unit?items:[['total',1,'Tổng giá thiết bị']]).map(field).join('')+'</div>'+
+ '<div data-pay role="status">'+updateCost(k)+'</div><small>'+(quote?'Giá tại đây được ưu tiên hơn báo giá hệ thống ở phần nâng cao. ':'Để trống nếu chưa có giá. ')+'Hoàn vốn = tổng giá chia cho tiền điện tiết kiệm mỗi tháng, làm tròn lên theo tháng. Chưa tính lãi vay, bảo trì và suy giảm.</small></div>';
+}
 export function controls(ctx,{kit:k,choices},max,allowNoBattery=true){
  const card=(item,n,label)=>'<button type="button" class="kit-card" data-profile="'+item.g.id+'">'+ctx.pic(item.g,false)+'<span>'+label+' · '+item.brand+'<b>'+n+' × '+item.model+'</b>'+item.g.name+' · '+fmt(item.kw||item.kwh)+(item.kw?' kW':' kWh/pack')+'<em>'+stock(item,n)+' · Xem hồ sơ ↗</em></span></button>';
  const opt=(v,t,on)=>'<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>';
@@ -73,7 +104,27 @@ export function controls(ctx,{kit:k,choices},max,allowNoBattery=true){
  '<p class="kit-note">'+k.warning+'</p></section>';
 }
 export function bind(root,ctx,get,update){
+ root.addEventListener('input',e=>{
+  const t=e.target;
+  if(!t.matches('[data-price]'))return;
+  const k=get(),{book,items}=k.pricing;
+  const key=book.unit?items[+t.dataset.price][0]:'total';
+  const raw=t.value.trim();
+  const valid=/^(?:\d{1,12}|\d{1,3}(?:[. ,]\d{3}){1,3})$/.test(raw);
+  book[key]=valid?Number(raw.replace(/\D/g,'')):0;
+
+  const msg=updateCost(k);
+  if(raw&&!book[key])k.pay=null;
+  root.querySelector('[data-pay]').textContent=raw&&!book[key]?'Nhập số tiền dương bằng đồng.':msg;
+ });
  root.addEventListener('click',e=>{
+  const mode=e.target.closest('[data-price-mode]');
+  if(mode){
+   const k=get(),{book,saving,quote}=k.pricing;
+   book.unit=!!Number(mode.dataset.priceMode);
+   mode.closest('.kit-prices').outerHTML=prices(k,book,saving,quote);
+   return;
+  }
   const b=e.target.closest('[data-profile],[data-mode-kit]');if(!b)return;
   if(b.dataset.profile)return ctx.openProfile(ctx.getData()?.groups.find(g=>g.id===+b.dataset.profile));
   const k=get();update(+b.dataset.modeKit?{manual:true,count:k.count,model:k.inv?.model,pack:k.bat?.model,qty:k.qty,storage:+k.useBattery}:{});
@@ -91,6 +142,6 @@ export function bind(root,ctx,get,update){
 }
 export async function savePDF(data,status){
  status.textContent='Đang tạo PDF…';
- try{const {download}=await import('./report.js?v=37a');await download(data);status.textContent='Đã tạo báo cáo PDF.'}
+ try{const {download}=await import('./report.js?v=38a');await download(data);status.textContent='Đã tạo báo cáo PDF.'}
  catch(err){console.error(err);status.textContent='Chưa tạo được PDF. Vui lòng thử lại.'}
 }

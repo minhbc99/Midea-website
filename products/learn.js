@@ -76,7 +76,8 @@ lessons.push([
  'Một nhà xưởng muốn trữ điện để dùng vào giờ cao điểm. Ngoài dung lượng, cần biết điện mặt trời sẽ đi vào hệ thống bằng đường nào.',
  [['CLOU Aqua X261 · Có Solar','Tủ tích hợp mô-đun MPPT để khai thác điện từ dàn PV. Khi đọc hồ sơ, hãy tìm riêng thông số đầu vào PV.'],
   ['CLOU Aqua E261 · Lưu trữ standalone','Đây là tủ lưu trữ riêng, không tích hợp mô-đun MPPT Solar. Nếu nhà xưởng có điện mặt trời, cần xem thiết kế kết nối với hệ thống hiện hữu.'],
-  ['125 kW và 261 kWh','125 kW cho biết công suất danh định. 261 kWh cho biết lượng điện danh định có thể tích trữ. Hai tủ có cùng hai con số này.']],
+  ['Chilwee ESSB · Có thể tích hợp Solar','ESSB C100 (100 kWh) tích hợp biến tần hybrid 50 kW. ESSB 160 (160 kWh) tích hợp biến tần hybrid 80 kW.'],
+  ['125 kW và 261 kWh','125 kW cho biết công suất danh định. 261 kWh cho biết lượng điện danh định có thể tích trữ. Hai tủ CLOU có cùng hai thông số này.']],
  'Ở mức tải đều 125 kW, phép chia 261 ÷ 125 cho khoảng 2,09 giờ lý thuyết. Thời gian thực tế phụ thuộc mức sạc, giới hạn xả, tổn hao và tải phụ trợ.',
  'Tủ nào có mô-đun MPPT Solar tích hợp?', ['Aqua X261','Aqua E261','Cả hai'],0,'Aqua X261 tích hợp MPPT. Aqua E261 là tủ lưu trữ standalone.',2
 ])
@@ -99,7 +100,7 @@ const examples=[
  [[146,'Midea BackupCore','Hộp chuyển nguồn dự phòng. Chọn đúng phiên bản một pha hoặc ba pha.'],[190,'Midea M0 Controller','Bộ điều khiển quản lý năng lượng iEasy+.']],
  [[130,'Midea OMNI X SE','Bản 6 kW cho biết công suất AC danh định. Sản lượng mỗi ngày còn tùy nắng và mái nhà.']],
  [[190,'Midea M0 Controller','Khi xem số liệu, hãy đối chiếu điện mặt trời, điện lưới và tải trong cùng một ngày.']],
- [[201,'CLOU Aqua X261','125 kW · 261 kWh · Tích hợp Solar (MPPT)'],[202,'CLOU Aqua E261','125 kW · 261 kWh · Lưu trữ standalone']]
+ [[201,'CLOU Aqua X261','125 kW · 261 kWh · Tích hợp Solar (MPPT)'],[202,'CLOU Aqua E261','125 kW · 261 kWh · Lưu trữ standalone'],[214,'Chilwee ESSB C100','Hybrid inverter 50 kW · 100 kWh · Hỗ trợ Solar'],[217,'Chilwee ESSB 160','Hybrid inverter 80 kW · 160 kWh · Hỗ trợ Solar']]
 ]
 const sim=`<section class="lc-sim">
   <div class="lc-scenes">${['Trưa nắng','Có mây','Buổi tối'].map((v,i)=>'<button data-scene="'+i+'">'+v+'</button>').join('')}</div>

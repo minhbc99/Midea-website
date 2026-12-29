@@ -1,7 +1,7 @@
-import {notice,support} from './support.js?v=37a';
-import {regions} from './regions.js?v=37a';
-import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=37a';
-import {size,parse} from './sizing.js?v=37a';
+import {notice,support} from './support.js?v=38a';
+import {regions} from './regions.js?v=38a';
+import {choose,controls,capacity,bind,prices,summary,savePDF} from './kits.js?v=38a';
+import {size,parse} from './sizing.js?v=38a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),money=n=>fmt(n,0)+' đ';
 export function mount(root,ctx){
  const $=s=>root.querySelector(s);
@@ -35,7 +35,7 @@ export function mount(root,ctx){
  ${number('sun','Giờ nắng đỉnh/ngày',4,.1,12)}${number('pr','Hiệu suất hệ thống (%)',80,1,100)}
  ${number('wp','Tấm pin (Wp)',600,100,1000)}${number('area','Diện tích/tấm (m²)',2.8,.5,10)}
  </div><p>Giờ nắng đỉnh là số giờ nắng quy đổi về 1.000 W/m². Dùng số liệu tại mái, trừ lối đi, vùng che bóng và khoảng lùi. Có thể tham khảo <a target="_blank" rel="noopener" href="https://pvwatts.nlr.gov/">PVWatts ↗</a>.</p></details>
- <details open><summary>Chi phí & hoàn vốn</summary><div class="sc-fields">
+ <details><summary>Báo giá trọn gói nâng cao</summary><div class="sc-fields">
  ${number('cost','Hệ PV (triệu đ/kWp)',0,0,1000)}${number('bcost','Pin (triệu đ/kWh)',0,0,1000)}
  </div>${number('quote','Hoặc tổng báo giá trọn gói (triệu đ)',0,0,1e9)}
  <p>Nhập giá đã gồm lắp đặt. Tổng báo giá được ưu tiên. Nhập 0 nếu chưa có.</p></details>
@@ -52,7 +52,7 @@ export function mount(root,ctx){
  <p>Trước khi chốt, kỹ sư cần kiểm tra Voc khi lạnh, dải MPPT, dòng chuỗi, EPS từng pha, dòng khởi động, tương thích BMS và điều kiện đấu nối. <a href="https://www.energy.gov/cmei/systems/homeowners-guide-solar" target="_blank" rel="noopener">Tham khảo DOE ↗</a></p></details>
  </div></div>`;
  const form=$('#sc-input'),f=form.elements,result=$('#sc-result'),log=$('#sc-log');
- let state,edit={};
+ let state,edit={},book={};
  bind(result,ctx,()=>state.kit,v=>{edit=v;read()});
  result.addEventListener('click',e=>{if(e.target.id==='sc-pdf'&&state)savePDF(state.pdf,$('#sc-status'))});
  function toggle(k,show){f[k].disabled=!show;f[k].parentNode.hidden=!show}
@@ -86,7 +86,7 @@ export function mount(root,ctx){
   const alt=other?.inv?'Phương án so sánh: '+summary(other)+(other.enough?' · Đủ hàng':' · Kiểm tra tồn kho'):'';
   const proposal=halt||[summary(kit),kit.warning,alt].filter(Boolean).join('\n');
   const kpi=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>';
-  const finance=!!r.cost;
+
   const purpose=r.backup?'Dự phòng '+fmt(v.load,2)+' kW × '+fmt(v.hours,2)+' giờ':r.shift?'Dùng điện ban đêm':'Dùng điện ban ngày';
   const site={own:Math.min(r.daily,r.used+r.stored),annualUse:Math.min(r.daily,r.used+r.stored)*365,aid,place:regions[v.region]?.[0]||'Theo giờ nắng tự nhập',sun:v.sun,pr:v.pr,phase:v.phase,roof:v.roof,area:r.count*v.area,daily:r.daily,day:v.day,energy:r.gen,battery:kwh,purpose,backup:r.backup,clipped:r.count<r.required};
   state={r,v,proposal,warn,battery,halt,kit,pdf:{kit,site}};
@@ -94,9 +94,8 @@ export function mount(root,ctx){
   <div class="sc-box"><div class="sc-kpis">
   ${kpi('Sản lượng / tháng',fmt(r.gen*30,0)+' kWh')}${kpi('Điện tự dùng / tháng',fmt((r.used+r.stored)*30,0)+' kWh')}
   ${kpi('Tiết kiệm / tháng',money(r.saving))}${kpi('Giảm điện mua',fmt((r.used+r.stored)/r.daily*100)+'%')}
-  ${kpi('Đầu tư',finance?fmt(r.cost,2)+' triệu đ':'Cần báo giá')}${kpi('Hoàn vốn đơn giản',finance&&r.years?fmt(r.years,2)+' năm':'Chưa tính')}
   </div>${warn?'<p class="sc-warn">'+warn+'</p>':''}
-  ${r.count?controls(ctx,plan,r.max,false):'<p>'+halt+'</p>'}
+  ${r.count?controls(ctx,plan,r.max,false)+prices(kit,book,r.saving,r.cost*1e6):'<p>'+halt+'</p>'}
   ${alt?'<p>'+alt+'</p>':''}
   <p>${purpose} · ${battery}</p>
   ${r.count?'<button type="button" class="sc-pdf" id="sc-pdf">↓ Tải PDF cấu hình</button><p role="status" id="sc-status"></p>':''}
@@ -118,11 +117,11 @@ export function mount(root,ctx){
   }
   for(const [k,value] of fields)f[k].value=value;
   if(p.target!==undefined||p.wp!==undefined)$('#sc-assumptions').open=true;
-  if(fields.length)edit={};read();if(!state)return say(result.textContent);
+  if(p.quote!==undefined)book={};if(fields.length)edit={};read();if(!state)return say(result.textContent);
   const {r,v,proposal,warn,battery,halt}=state;
   const response=[];
   if(fields.length)response.push('Đang tính với '+fmt(r.daily*30)+' kWh/tháng, giá '+money(v.rate)+'/kWh, '+v.phase+' pha, mái '+v.roof+' m², ban ngày '+v.day+'%'+(r.backup?', dự phòng '+v.load+' kW × '+v.hours+' giờ':'')+'.');
-  if(/hoan von|bao gia|chi phi|tiet kiem|tong von/.test(s))response.push('Tiết kiệm khoảng '+money(r.saving)+'/tháng. '+(r.years&&!halt?'Hoàn vốn đơn giản '+fmt(r.years,2)+' năm.':'Điền tổng báo giá để ước tính hoàn vốn sau khi có cấu hình phù hợp.'));
+  if(/hoan von|bao gia|chi phi|tiet kiem|tong von/.test(s))response.push('Tiết kiệm khoảng '+money(r.saving)+'/tháng. '+(state.kit.pay&&!halt?'Hoàn vốn đơn giản ước tính '+state.kit.pay.duration+'.':'Điền tổng báo giá để ước tính hoàn vốn sau khi có cấu hình phù hợp.'));
   if(r.backup&&p.storage==='backup'&&(p.load===undefined||p.hours===undefined))response.push('Đang dùng giá trị trên biểu mẫu. Hãy xác nhận tải và thời gian, ví dụ “dự phòng 2 kW trong 4 giờ”.');
   if(/pin|luu tru|du phong/.test(s)&&!halt)response.push(!r.modules?'Muốn dùng điện ban đêm hay dự phòng mất điện? Nếu dự phòng, cho biết tải kW và số giờ.':'Cần '+fmt(r.need,2)+' kWh AC. '+battery);
   if(fields.length||/vi sao|tai sao|tu van|chon|cau hinh|inverter|bao nhieu tam|de xuat|mai|cong suat/.test(s)){
@@ -133,7 +132,9 @@ export function mount(root,ctx){
   if(r.shift&&p.reserve!==undefined&&!halt)response.push('Đã tính pin theo cả mức dùng đêm và dung lượng tối thiểu '+p.reserve+' kWh. Số lượng được làm tròn lên theo mô-đun.');
   say(response.join('\n')||'Em có thể tính theo kWh/tháng hoặc tiền điện, số pha, m² mái, % dùng ban ngày và thời gian dự phòng. Ví dụ “2 triệu, 1 pha, mái 40 m², không pin”.');
  }
+ form.onreset=()=>{book={}};
  form.oninput=e=>{
+  if(['quote','cost','bcost'].includes(e.target.name))book={};
   if(e.target===f.region&&f.region.value!=='')f.sun.value=regions[f.region.value][1];
   if(e.target===f.region&&!f.region.value)$('#sc-assumptions').open=true;
   if(e.target===f.sun)f.region.value='';
@@ -141,7 +142,7 @@ export function mount(root,ctx){
  $('#sc-ask').onsubmit=e=>{e.preventDefault();const x=e.target.querySelector('input');if(x.value.trim())chat(x.value.trim());x.value=''};
  $('#sc-tips').onclick=e=>{if(e.target.matches('button'))chat(e.target.textContent)};
  $('#sc-jump').onclick=()=>{$('.sc-chat').scrollIntoView({block:'center'});$('#sc-ask input').focus({preventScroll:true})};
- $('#sc-reset').onclick=()=>{form.reset();edit={};log.replaceChildren();greet();read()};
+ $('#sc-reset').onclick=()=>{form.reset();book={};edit={};log.replaceChildren();greet();read()};
  root.addEventListener('solar-data',read);
  greet();read();
 }

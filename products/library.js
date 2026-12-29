@@ -51,10 +51,15 @@ let segment='home';
 const segmentOf=g=>g.segment||'home';
 const brandOf=g=>g.brand||'Hiconics';
 const brandRank=g=>brandOf(g)==='Midea'?0:brandOf(g)==='Hiconics'?1:2;
-const cabinetNote=g=>g.group!=='Tủ BESS'?'':g.id===201?'Tích hợp Solar (module MPPT)':'Tủ lưu trữ độc lập (standalone)';
+const solarCabinets=new Map([
+ [201,'Tích hợp Solar (module MPPT)'],
+ [214,'Tích hợp Hybrid inverter 50 kW · Hỗ trợ Solar'],
+ [217,'Tích hợp Hybrid inverter 80 kW · Hỗ trợ Solar']
+]);
+const cabinetNote=g=>g.group!=='Tủ BESS'?'':solarCabinets.get(g.id)||'Tủ lưu trữ độc lập (standalone)';
 function cabinetLabel(g){
  const note=cabinetNote(g);
- return note?'<span class="cabinet-note'+(g.id===201?' with-solar':'')+'">'+note+'</span>':'';
+ return note?'<span class="cabinet-note'+(solarCabinets.has(g.id)?' with-solar':'')+'">'+note+'</span>':'';
 }
 // Artwork is keyed by the linked Drive file, so edited lists never inherit another image by position.
 const marketingIds=`
@@ -222,7 +227,7 @@ function render(){
    if(!models.length)continue;
    g={...g,models};
   }
-  const general=[label,g.name,g.info,g.group,cabinetNote(g),...g.models,...g.specs.flat()].join(' ');
+  const general=[label,g.name,g.info,g.group,cabinetNote(g),g.id===214?'ESSB 100':'',...g.models,...g.specs.flat()].join(' ');
   if(all&&match(general)){
    matchedModels+=g.models.length;
    const i=list.push(g)-1;
@@ -244,8 +249,8 @@ async function loadSection(id, name){
  root.dataset.started='1';root.textContent='Đang tải…';
  try{
   const style=document.createElement('link');
-  style.rel='stylesheet';style.href='products/'+name+'.css?v=37a';document.head.append(style);
-  const module=await import('./'+name+'.js?v=37a');
+  style.rel='stylesheet';style.href='products/'+name+'.css?v=38a';document.head.append(style);
+  const module=await import('./'+name+'.js?v=38a');
   root.replaceChildren();
   module.mount(root,{pic,stockFor,getData:()=>data,models:()=>P,openProfile:g=>{if(g)details(g)}});
  }catch(err){

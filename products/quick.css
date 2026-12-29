@@ -51,3 +51,9 @@
 #solar .local-aid{grid-column:1/-1;margin:5px 0 10px;border-left:3px solid #0c877d;padding:10px 13px;font:13px/1.55 system-ui;background:#eff9f6;color:#204e49;border-radius:0 10px 10px 0}
 #solar .local-aid strong{display:block;color:#075b53;margin-bottom:2px}
 #solar .local-aid a{font-size:12px;text-decoration:underline}
+#solar .kit-prices{padding:16px;margin:16px 0;border:1px solid #cbe5f6;border-radius:10px;background:#f4faff;text-align:left;color:#123f61}
+#solar .kit-prices input{width:100%;box-sizing:border-box;font-size:16px}
+#solar .kit-prices .kit-mode button[aria-pressed=true]{background:#007cb9;color:white}
+#solar .kit-prices small{display:block;color:#435e72;font-size:13px;line-height:1.5}
+#solar [data-pay]:not(:empty){margin:12px 0;font-weight:650;color:#006aa1;line-height:1.5}
+@media(max-width:530px){#solar .kit-prices .kit-fields{grid-template-columns:1fr}}

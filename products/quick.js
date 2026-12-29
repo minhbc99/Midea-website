@@ -1,7 +1,7 @@
-import {notice,support} from './support.js?v=37a';
-import {choose,controls,capacity,bind,savePDF} from './kits.js?v=37a';
-import {regions} from './regions.js?v=37a';
-import {estimate,area,roofs,types} from './estimate.js?v=37a';
+import {notice,support} from './support.js?v=38a';
+import {choose,controls,capacity,bind,prices,savePDF} from './kits.js?v=38a';
+import {regions} from './regions.js?v=38a';
+import {estimate,area,roofs,types} from './estimate.js?v=38a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),cash=n=>fmt(n,0)+' đ';
 const btn=(a,t,c='')=>`<button type="button" data-q="${a}" class="${c}">${t}</button>`;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
@@ -56,7 +56,7 @@ function chart({curve,avg,top}){
 export function mount(root,ctx){
  root.innerHTML='<div class="qw"></div><div hidden id="qadv">'+btn('return','← Tính theo hóa đơn')+'<div id="qbody"></div></div>';
  const $=s=>root.querySelector(s),w=$('.qw'),adv=$('#qadv');
- let x=fresh(),step=0,data,edit={};
+ let x=fresh(),step=0,data,edit={},book={};
  bind(w,ctx,()=>data.kit,v=>{edit=v;draw()});
  function draw(){
  x.sun=regions[x.i][1];
@@ -86,17 +86,17 @@ export function mount(root,ctx){
  const {rows,notes}=data;
  const line=([k,v])=>`<div class="qline"><span>${k}</span><b>${v}</b></div>`;
  body=`<h2>${regions[x.i][0]} · ${types[x.type]}</h2><p>${cash(x.bill)}/tháng · ${roofs[x.kind]} ${x.roof} m² · ${x.phase} pha</p>
- <div class="qgrid two">${[4,10,6,11].map(i=>`<div class="qstat">${rows[i][0]}<b>${rows[i][1]}</b></div>`).join('')}</div>
- ${notice(data.site.aid)}${controls(ctx,plan,r.maxPanels)}${line(rows[9])}${line(rows[12])}<p>${notes.join(' ')}</p>
+ <div class="qgrid two">${[4,8,6,7].map(i=>`<div class="qstat">${rows[i][0]}<b>${rows[i][1]}</b></div>`).join('')}</div>
+ ${notice(data.site.aid)}${controls(ctx,plan,r.maxPanels)}${prices(kit,book,r.savings)}${line(rows[9])}${line(rows[12])}<p>${notes.join(' ')}</p>
  <div class="qrow">${btn('pdf','↓ Tải PDF cấu hình','go') }${btn('analysis','Phân tích chi tiết')}</div><p id="qstatus" role="status"></p>
- <details id="qanalysis"><summary>Hoàn vốn & môi trường</summary>
- <p>Tiết kiệm lũy kế theo năm (triệu đồng). ${data.avg?'Đường cam là chi phí đầu tư trung bình.':''}</p>${chart(data)}
+ <details id="qanalysis"><summary>Tiết kiệm & môi trường</summary>
+ <p>Tiết kiệm lũy kế theo năm (triệu đồng).</p>${chart({...data,avg:0})}
  ${line(rows[13])}${line(rows[14])}
- <p>Minh họa tương đương ${fmt(r.co2*1000/21,0)} cây hấp thụ CO₂ trong một năm, ${fmt(r.co2/.15,0)} chuyến bay khứ hồi Hà Nội – TP.HCM hoặc ${fmt(r.co2*1000/.12,0)} km xe máy.</p>
- <p>Giá trị carbon minh họa trong 25 năm khoảng ${cash(r.co2*25*70000)} với giả định 70.000 đ/tấn. Không cộng khoản này vào hoàn vốn.</p>
- <p>Quy đổi giả định 0,6592 tấn CO₂/MWh, 21 kg/cây/năm, 150 kg/chuyến và 0,12 kg/km.</p></details>
+ <p>Minh họa tương đương ${fmt(r.co2*1000/60,0)} cây hấp thụ CO₂ trong một năm, ${fmt(r.co2/.15,0)} chuyến bay khứ hồi Hà Nội – TP.HCM hoặc ${fmt(r.co2*1000/.12,0)} km xe máy.</p>
+ <p>Giá trị carbon minh họa trong 25 năm khoảng ${cash(r.co2*25*70000)} với giả định 70.000 đ/tấn.</p>
+ <p>Quy đổi giả định 0,6592 tấn CO₂/MWh, 60 kg/cây/năm, 150 kg/chuyến và 0,12 kg/km.</p></details>
  <details><summary>Thông số hệ thống & cách tính</summary>${rows.slice(0,9).map(line).join('')}
- <p>Giá quy đổi ${cash(x.bill/r.month)}/kWh. Sản lượng bằng công suất × giờ nắng đỉnh × 80%. Chỉ tính phần điện tự dùng, tối đa 90% dung lượng pin và 90% điện dư mỗi ngày. Vốn đầu tư tham khảo theo kWp, điều chỉnh 2,82 triệu đồng/kWh chênh lệch so với 2 kWh/kWp khi có pin. Đơn giá và dữ liệu nắng tham khảo hungdmt.com.</p></details>
+ <p>Giá quy đổi ${cash(x.bill/r.month)}/kWh. Sản lượng bằng công suất × giờ nắng đỉnh × 80%. Chỉ tính phần điện tự dùng, tối đa 90% dung lượng pin và 90% điện dư mỗi ngày. Đơn giá và dữ liệu nắng tham khảo hungdmt.com.</p></details>
  <div class="qrow">${btn('back','← Chỉnh lại') }${btn('reset','Tính lại từ đầu')}</div>`;
  }
  w.innerHTML=`<div class="qhero"><small>☀　 MIDEA ENERGY　 /　 SOLAR</small>
@@ -130,7 +130,7 @@ export function mount(root,ctx){
  await savePDF({kit:data.kit,site:data.site},$('#qstatus'));return;
  }
  if(k==='adv'){
- const {mount:advanced}=await import('./calculator.js?v=37a');
+ const {mount:advanced}=await import('./calculator.js?v=38a');
  w.hidden=true;adv.hidden=false;
  if(!$('#sc-input'))advanced($('#qbody'),ctx);
  if(step>0&&x.bill>0&&x.roof>0&&x.roof<=1e5){
@@ -145,7 +145,7 @@ export function mount(root,ctx){
  const prev=step;
  if(k==='step'){if(v>=step)return;step=v}
  if(step!==4||['reset','back','step'].includes(k))edit={};
- if(k==='reset'){x=fresh();step=0}
+ if(k==='reset'){x=fresh();book={};step=0}
  if(k==='back')step--;
  if(k==='next'){
  if(step===1&&(!x.bill||!estimate({...x,roof:1e5}).count))return $('#qwarn').textContent='Hãy nhập hóa đơn đủ để tính ít nhất một tấm pin.';
