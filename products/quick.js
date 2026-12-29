@@ -1,7 +1,7 @@
-import {notice,support} from './support.js?v=35a';
-import {choose,controls,capacity,bind,savePDF} from './kits.js?v=35a';
-import {regions} from './regions.js?v=35a';
-import {estimate,area,roofs,types} from './estimate.js?v=35a';
+import {notice,support} from './support.js?v=36a';
+import {choose,controls,capacity,bind,savePDF} from './kits.js?v=36a';
+import {regions} from './regions.js?v=36a';
+import {estimate,area,roofs,types} from './estimate.js?v=36a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),cash=n=>fmt(n,0)+' đ';
 const btn=(a,t,c='')=>`<button type="button" data-q="${a}" class="${c}">${t}</button>`;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
@@ -43,7 +43,7 @@ export function report(x,r,kit){
  'Cần khảo sát mái, tải và thiết bị trước khi chốt. Đây không phải báo giá.'].filter(Boolean);
  const years=Math.min(25,Math.max(12,Math.ceil((r.payback[1]||0)+2)));
  const curve=Array.from({length:years+1},(_,i)=>r.growth(i)/1e6);
- const site={annualUse:r.offset*12,aid:support(regions[x.i][0],x.type===0),place:regions[x.i][0],sun:x.sun,pr:80,phase:x.phase,roof:x.roof,area:r.kw*area[x.kind],daily:r.daily,day:100-x.night,energy:r.generation,battery:r.battery,purpose:types[x.type]+' · '+roofs[x.kind],clipped:r.clipped};
+ const site={own:r.offset/30,annualUse:r.offset*12,aid:support(regions[x.i][0],x.type===0),place:regions[x.i][0],sun:x.sun,pr:80,phase:x.phase,roof:x.roof,area:r.kw*area[x.kind],daily:r.daily,day:100-x.night,energy:r.generation,battery:r.battery,purpose:types[x.type]+' · '+roofs[x.kind],clipped:r.clipped};
  return {site,kit,rows,notes,curve,avg,top:Math.max(1,avg,...curve),headline:cash(r.savings)+'/tháng',percent:fmt(r.savings/x.bill*100,0)+'%'};
 }
 function chart({curve,avg,top}){
@@ -130,7 +130,7 @@ export function mount(root,ctx){
  await savePDF({kit:data.kit,site:data.site},$('#qstatus'));return;
  }
  if(k==='adv'){
- const {mount:advanced}=await import('./calculator.js?v=35a');
+ const {mount:advanced}=await import('./calculator.js?v=36a');
  w.hidden=true;adv.hidden=false;
  if(!$('#sc-input'))advanced($('#qbody'),ctx);
  if(step>0&&x.bill>0&&x.roof>0&&x.roof<=1e5){
