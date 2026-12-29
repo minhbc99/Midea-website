@@ -1,7 +1,7 @@
-import {notice,support} from './support.js?v=34a';
-import {regions} from './regions.js?v=34a';
-import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=34a';
-import {size,parse} from './sizing.js?v=34a';
+import {notice,support} from './support.js?v=35a';
+import {regions} from './regions.js?v=35a';
+import {choose,controls,capacity,bind,summary,savePDF} from './kits.js?v=35a';
+import {size,parse} from './sizing.js?v=35a';
 const fmt=(n,d=1)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d}),money=n=>fmt(n,0)+' đ';
 export function mount(root,ctx){
  const $=s=>root.querySelector(s);
@@ -88,7 +88,7 @@ export function mount(root,ctx){
   const kpi=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>';
   const finance=!!r.cost;
   const purpose=r.backup?'Dự phòng '+fmt(v.load,2)+' kW × '+fmt(v.hours,2)+' giờ':r.shift?'Dùng điện ban đêm':'Dùng điện ban ngày';
-  const site={aid,place:regions[v.region]?.[0]||'Theo giờ nắng tự nhập',sun:v.sun,pr:v.pr,phase:v.phase,roof:v.roof,area:r.count*v.area,daily:r.daily,day:v.day,energy:r.gen,battery:kwh,purpose,backup:r.backup,clipped:r.count<r.required};
+  const site={annualUse:Math.min(r.daily,r.used+r.stored)*365,aid,place:regions[v.region]?.[0]||'Theo giờ nắng tự nhập',sun:v.sun,pr:v.pr,phase:v.phase,roof:v.roof,area:r.count*v.area,daily:r.daily,day:v.day,energy:r.gen,battery:kwh,purpose,backup:r.backup,clipped:r.count<r.required};
   state={r,v,proposal,warn,battery,halt,kit,pdf:{kit,site}};
   result.innerHTML=`<div class="sc-banner"><small>HỆ PV ĐỀ XUẤT SƠ BỘ</small><strong>${fmt(r.kw,3)} kWp</strong><div>${r.count} tấm × ${v.wp} Wp · ${fmt(r.count*v.area)} m² · ${v.phase} pha</div></div>
   <div class="sc-box"><div class="sc-kpis">

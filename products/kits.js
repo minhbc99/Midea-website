@@ -91,6 +91,6 @@ export function bind(root,ctx,get,update){
 }
 export async function savePDF(data,status){
  status.textContent='Đang tạo PDF…';
- try{const {download}=await import('./report.js?v=34a');await download(data);status.textContent='Đã tạo báo cáo PDF.'}
+ try{const {download}=await import('./report.js?v=35a');await download(data);status.textContent='Đã tạo báo cáo PDF.'}
  catch(err){console.error(err);status.textContent='Chưa tạo được PDF. Vui lòng thử lại.'}
 }
