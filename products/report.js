@@ -30,7 +30,7 @@ export async function download({site,kit}){
  const cache=new Map();
  function image(name){
   if(!cache.has(name)){
-   const im=new Image();im.src=new URL('./'+name+(name==='solar/partner'?'.jpeg':'.webp'),import.meta.url);
+   const im=new Image();im.src=new URL('./'+name+'.webp',import.meta.url);
    cache.set(name,im.decode().then(()=>im));
   }
   return cache.get(name);
@@ -55,12 +55,12 @@ export async function download({site,kit}){
  const pair=!site.battery?[53,54]:stack?(qty>=3?[55]:[58,59]):
   large?[53,54]:qty>=4?[52]:qty>=2?[54,53]:[53,54];
  const [logo,house,app,qr,photos,module,roof,inverter,battery]=await Promise.all([
-  ...['partner','home3d','app','qr'].map(n=>image('solar/'+n)),
+  ...['thumb/logo','solar/home3d','solar/app','solar/qr'].map(image),
   Promise.all(pair.map(n=>image('solar/'+n))),
   image('module'),image('roof'),photo(inv),photo(bat)
  ]);
  const c=document.createElement('canvas');c.width=W;c.height=H;
- const g=c.getContext('2d'),ink='#092b46',sky='#0095da',blue='#007bbd',muted='#416379',light='#edf8ff',white='#fff';
+ const g=c.getContext('2d'),ink='#043055',sky='#0095da',blue='#007dbb',muted='#294c64',light='#e8f6ff',white='#fff';
  const encode=()=>Uint8Array.from(atob(c.toDataURL('image/jpeg',.91).split(',')[1]),s=>s.charCodeAt(0));
  const f=(n,d=2)=>n.toLocaleString('vi-VN',{maximumFractionDigits:d});
  const kw=wp*count/1000,stored=!!site.battery;
@@ -86,38 +86,36 @@ export async function download({site,kit}){
  rect(0,0,W,H,white);
  const own=site.own,grid=Math.max(0,site.daily-own);
  const share=site.daily>0?Math.min(100,100*own/site.daily):0;
- const ocean=gradient(0,0,865,340,[0,'#0069ac'],[.65,sky],[1,'#18b4e6']);
- rect(0,0,W,366,ocean);
- g.save();g.beginPath();g.rect(0,0,W,366);g.clip();
- for(let i=0;i<3;i++){
-  g.beginPath();g.arc(968,547,410+i*68,0,Math.PI*2);g.strokeStyle='#ffffff30';g.lineWidth=2;g.stroke();
+ // Match the quick guide masthead. Keep the original artwork at its natural ratio.
+ const mint='#f0f7f5';
+ rect(0,0,W,370,mint);
+ g.drawImage(logo,62,34,210,210*logo.height/logo.width);
+ text('Energy',289,95,49,blue,true);
+ text('Cấu hình điện mặt trời',60,187,62,ink,true,706);
+ text(site.place+'  ·  Điện '+site.phase+' pha',63,246,36,blue,true,685);
+ text(site.purpose,63,293,30,ink,true,685);
+ text('Diện tích lắp đặt '+f(site.area)+' m² trên '+f(site.roof)+' m² mái',63,335,28,muted,false,690);
+ const hw=537,hh=hw*house.height/house.width;
+ g.drawImage(house,755,(370-hh)/2,hw,hh);
+ rect(1200,0,95,370,gradient(1200,0,1295,0,[0,'#f0f7f500'],[1,mint]));
+ function label(x,y,cy,name,value){
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+38,cy);g.lineTo(1255,cy);
+  g.lineWidth=3;g.strokeStyle=blue;g.stroke();
+  dot(x,y,10,white);dot(x,y,7,blue);
+  text(name,1270,cy-4,25,muted,false,183);
+  text(value,1270,cy+35,31,ink,true,183);
  }
- g.restore();
- text('ĐIỆN MẶT TRỜI   /   '+site.place.toUpperCase(),62,76,28,white,true,625);
- text(fmt(kw)+' kWp',57,171,78,white,true,605);
- text(site.purpose+'   ·   Điện '+site.phase+' pha',62,232,32,white,true,620);
- text('Diện tích lắp đặt '+f(site.area)+' m² trên '+f(site.roof)+' m² mái',62,286,28,white,false,615);
- round(714,33,716,300,12,'#f4faff',()=>{
-  g.drawImage(house,714,33,451,300);
-  rect(1140,33,30,300,gradient(1140,0,1170,0,[0,'#f4faff00'],[1,'#f4faff']));
-  function label(x,y,cy,name,value,color){
-   g.beginPath();g.moveTo(x,y);g.lineTo(x+36,cy);g.lineTo(1172,cy);
-   g.lineWidth=3;g.strokeStyle=color;g.stroke();
-   dot(x,y,10,white);dot(x,y,7,color);
-   text(name,1190,cy-5,26,muted,false,224);
-   text(value,1190,cy+31,30,ink,true,224);
-  }
-  label(958,101,90,'Tấm pin',fmt(kw)+' kWp',blue);
-  label(993,198,184,'Biến tần',inv?fmt(inv.kw)+' kW':'Cần khảo sát',blue);
-  label(984,285,278,'Pin lưu trữ',stored?f(site.battery)+' kWh':'Không dùng',stored?blue:muted);
- });
+ label(1046,86,64,'Tấm pin',fmt(kw)+' kWp');
+ label(1088,202,170,'Biến tần',inv?fmt(inv.kw)+' kW':'Cần khảo sát');
+ label(1070,305,277,'Pin lưu trữ',stored?f(site.battery)+' kWh':'Không dùng');
+ rect(0,370,W,8,sky);
  function stat(x,title,value){
   text(title,x,424,28,muted,false,414);
   text(value,x,481,44,blue,true,416);
  }
- stat(62,'Sản lượng trong 30 ngày',f(site.energy*30,1)+' kWh');
- stat(549,'Đáp ứng nhu cầu điện',f(share,1)+'%');
- stat(1022,'Mua từ lưới trong 30 ngày',f(grid*30,1)+' kWh');
+ stat(62,'Sản lượng dự kiến / 30 ngày',f(site.energy*30,1)+' kWh');
+ stat(549,'Tỷ lệ đáp ứng nhu cầu',f(share,1)+'%');
+ stat(1022,'Điện lưới cần mua / 30 ngày',f(grid*30,1)+' kWh');
  for(const x of [506,979])rect(x,402,2,87,'#cde6f3');
  // Reflow the middle section only when the user has supplied a complete quote.
  const priced=!!kit.pay;
@@ -125,8 +123,8 @@ export async function download({site,kit}){
  if(priced)g.translate(0,-12);
  const hours=hourly(site.energy),peak=Math.max(...hours);
  round(58,527,850,priced?353:395,12,gradient(0,527,0,922,[0,'#e4f6ff'],[1,'#f7fcff']),()=>{
-  text('Sản lượng theo giờ',88,581,36,ink,true);
-  right('Mô phỏng một ngày',878,579,26,blue,325);
+  text('Điện mặt trời theo giờ',88,581,36,ink,true);
+  right('Mô phỏng 1 ngày',878,579,26,blue,325);
   const base=priced?794:826,x=t=>110+746*t,y=t=>base-(priced?125:151)*Math.sin(Math.PI*t);
   const sun=g.createRadialGradient(483,priced?669:675,12,483,priced?669:675,94);
   sun.addColorStop(0,'#ffe783');sun.addColorStop(1,'#fff5cc00');dot(483,priced?669:675,94,sun);
@@ -157,8 +155,9 @@ export async function download({site,kit}){
  right('Đêm '+f(100-site.day,1)+'%',1428,899,26,ink,225,true);
  g.restore();g.save();
  if(priced)g.translate(0,-65);
+ rect(58,941,1372,2,'#d6e6ee');
  function heading(x,t){
-  rect(x,959,7,34,sky);text(t,x+24,989,36,ink,true,585);
+  text(t,x,989,36,ink,true,585);
  }
  heading(60,manual?'Thiết bị đã chọn':'Thiết bị đề xuất');
  heading(813,'Công trình tham khảo');
@@ -224,36 +223,38 @@ export async function download({site,kit}){
  const kg=site.annualUse*.6592,aid=site.aid;
  const appUrl='https://ess-eu.hiconics.com/download/iEasy/';
  const links=[[appUrl,1895,206]];
- round(58,1585,1372,148,12,gradient(58,0,1430,0,[0,'#005b9e'],[1,'#007bbd']));
- for(const x of [411,762,1103])rect(x,1611,2,74,'#ffffff55');
+ round(58,1585,1372,148,12,light);
+ for(const x of [411,762,1103])rect(x,1611,2,74,'#b7d9ea');
  const impact=(x,value,label)=>{
-  text(value,x,1640,36,white,true,305);text(label,x,1678,26,white,false,312);
+  text(value,x,1640,36,blue,true,305);text(label,x,1678,26,ink,false,312);
  };
  impact(84,f(site.annualUse,0)+' kWh','Giảm điện lưới mỗi năm');
  impact(433,f(kg/1000,2)+' tấn CO₂','Phát thải tránh được');
  impact(781,'≈ '+f(kg/1.984,0)+' kg','Than đốt tương đương');
  impact(1122,'≈ '+f(kg/60,0)+' cây','Hấp thụ trong 1 năm');
- center('Quy đổi theo năm  ·  Lưới Việt Nam 0,6592 kg CO₂/kWh  ·  EPA: 1,984 kg CO₂/kg than, 60 kg CO₂/cây/năm',744,1716,24,white,false,1304);
- round(58,1754,1372,132,12,light);
+ center('Quy đổi theo năm  ·  Lưới Việt Nam 0,6592 kg CO₂/kWh  ·  EPA: 1,984 kg CO₂/kg than, 60 kg CO₂/cây/năm',744,1716,24,muted,false,1304);
+ rect(58,1749,1372,2,"#d6e6ee");
  if(aid){
   text(aid.title,85,1792,30,blue,true,1060);
   right(aid.source+'  ›',1403,1792,26,blue,290,true);
   text(aid.detail,85,1830,26,ink,false,1314);text(aid.process,85,1868,26,muted,false,1314);
   links.push([aid.url,1754,132]);
  }else{
-  text('Trước khi lắp đặt',65,1810,30,ink,true);
-  text('Kiểm tra hướng mái, bóng che, công suất tải và điều kiện đấu nối tại công trình.',65,1850,26,muted);
+  text('Trước khi lắp đặt',85,1808,30,ink,true);
+  text('Kiểm tra hướng mái, bóng che, công suất tải và điều kiện đấu nối tại công trình.',85,1850,26,muted);
  }
 
- // The original Midea / FC Barcelona lockup remains a single image.
- round(58,1908,376,177,10,null,()=>g.drawImage(logo,210,40,870,410,58,1908,376,177));
- g.drawImage(app,486,1941,106,106);
- text('Theo dõi với iEasy+',621,1958,34,ink,true,570);
- text('Xem sản lượng, điện dùng và cảnh báo.',621,2003,27,muted,false,580);
- text('Quét hoặc chạm mã để tải cho iOS và Android.',621,2050,26,blue,true,580);
- g.drawImage(qr,1223,1894);
+ rect(0,1895,W,H-1895,ink);
+ round(65,1938,124,124,25,white,()=>g.drawImage(app,71,1944,112,112));
+ text('Theo dõi hệ thống với iEasy+',231,1967,40,white,true,945);
+ text('Xem sản lượng, mức tiêu thụ điện và cảnh báo thiết bị.',232,2017,30,white,false,945);
+ text('Quét mã hoặc nhấn vào đây để tải ứng dụng cho iOS và Android.',232,2062,28,'#77daff',true,973);
+ round(1244,1910,180,180,10,white,()=>{
+  g.imageSmoothingEnabled=false;
+  g.drawImage(qr,1249,1915,170,170);
+ });
  const url=URL.createObjectURL(documentPDF([encode()],links)),a=document.createElement('a');
- a.href=url;a.download='Midea-Energy-'+String(kw).replace('.','_')+'kWp.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ a.href=url;a.download='Midea-Energy-'+String(+kw.toFixed(3)).replace('.','_')+'kWp.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 // Integrate a daylight half-sine over each hourly interval. The sum equals
 // the calculator's daily kWh, based on local peak-sun hours or a user override.
