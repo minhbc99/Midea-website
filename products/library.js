@@ -194,13 +194,20 @@ function localGroups(){
  }
  return [...map.values()];
 }
+// Language comes from reviewed document labels, never from a model or filename.
+const isVietnamese=([,title])=>title.split('·').some(part=>['tiengviet','vi','vn','vie'].includes(norm(part)));
+function productDocs(g){
+ return g.docs.filter(d=>d[0]!=='Catalogue'||isVietnamese(d))
+  .sort((a,b)=>Number(isVietnamese(b))-Number(isVietnamese(a)));
+}
 function details(g){
+ const docs=productDocs(g);
  currentGroup=g;
  const h=el('body'),files=data.files;
  h.innerHTML='<div class="p-intro">'+pic(g,false)+'<div><small>'+esc(g.brand||'Hiconics')+' · '+esc(g.group)+'</small><h2 id="p-name">'+esc(g.name)+'</h2>'+esc(g.info)+cabinetLabel(g)+'</div></div>'+
  (g.models.length?'<h3>Model</h3>'+stockFor(g).map(([m,n])=>'<div class="p-line"><code>'+esc(m)+'</code>'+(available(n)?'<b class="qty">Tồn kho: '+n+'</b>':'')+'</div>').join(''):'')+
  (g.specs.length?'<h3>Thông số kỹ thuật</h3>'+g.specs.map(([k,v])=>'<div class="p-line"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join(''):'')+
- (g.docs.length?'<h3>Tài liệu trên Google Drive</h3>'+g.docs.map(([kind,title,id])=>'<div class="p-line"><span>'+esc(kind)+'</span>'+external(files[id][1],title)+'</div>').join(''):'<p>Chưa có tài liệu kỹ thuật khớp mã trong thư mục nguồn.</p>')+
+ (docs.length?'<h3>Tài liệu trên Google Drive</h3>'+docs.map(([kind,title,id])=>'<div class="p-line"><span>'+esc(kind)+'</span>'+external(files[id][1],title)+'</div>').join(''):'<p>Chưa có tài liệu kỹ thuật khớp mã trong thư mục nguồn.</p>')+
  (g.images.length?'<h3>Ảnh gốc</h3>'+g.images.map((id,i)=>external(id,'Ảnh '+(i+1))).join('　'):'');
  if(!modal.open){modal.showModal();modal.scrollTop=0;}
 }
@@ -234,14 +241,14 @@ function render(){
    cards.push('<button class="p-card"'+(lastBrand&&lastBrand!==label?' style="grid-column-start:1"':'')+' data-i="'+i+'"><div class="p-img"><small>'+esc(g.group)+'</small>'+pic(g,i>2)+'</div><div class="p-meta"><span>'+esc(label)+' · '+(g.models.length?g.models.length+' model':'Phụ kiện')+'</span><b>'+esc(g.name)+'</b>'+(ratings.length?'<strong class="hit-model">'+g.models.map(esc).join('<br>')+'</strong>':'')+esc(g.info)+cabinetLabel(g)+badge(g)+'<i>'+svg('arrow')+'</i></div></button>');
    lastBrand=label;
   }else if(isP&&!all){
-   for(const [k,title,id] of g.docs)if(k===kind&&match(general+' '+title+' '+data.files[id][0]))doc(k==='Catalogue'?title:(id===7?'Hiconics · MH-BAT 5 kWh · HP / HPE':id===585?'Midea · MEBC2-B5H / B5H-AIO-G':g.name+' · '+g.info),k==='Catalogue'?'Catalogue · PDF':label+' · '+title,data.files[id][1],g,k==='Catalogue'?id:null);
+   for(const [k,title,id] of productDocs(g))if(k===kind&&match(general+' '+title+' '+data.files[id][0]))doc(k==='Catalogue'?title:(id===7?'Hiconics · MH-BAT 5 kWh · HP / HPE':id===585?'Midea · MEBC2-B5H / B5H-AIO-G':g.name+' · '+g.info),k==='Catalogue'?'Catalogue · PDF':label+' · '+title,data.files[id][1],g,k==='Catalogue'?id:null);
   }else if(isM&&!mode&&g.images.length&&match(general))cards.push(gallery(g));
   else if(page==='training'&&mode===2&&match(general))for(const [,title,id] of g.docs)if(/lắp đặt|Hướng dẫn nhanh/.test(title))doc(g.name+' · '+g.info,title,data.files[id][1],g);
  }
  const more=isM?[[],[['Midea PowerNexus','MP4','v10'],['Midea OMNI X','MP4','v7'],['Chilwee · Nhà máy','Tiếng Việt · MP4','v5'],['CLOU · Nhà máy','Tiếng Việt · MP4','v6'],['PowerInfi','MP4','v0'],['PowerX1','MP4','v1']],[['Midea iEasyEnergy','EN · PDF',526],['All-in-One RESS','EN · PDF',12],['All-in-One RESS','FR · PDF',13],['PowerX1','EN · PDF',16],['Standalone RESS','EN · PDF',15],['Standalone RESS','FR · PDF',17]]]:page==='training'?[[['Hiconics PowerInfi G2 · 3–8 kW','Tiếng Việt · PPTX · 30 slide',805],['Midea PowerNexus','EN · PDF',590],['Midea OMNI X','EN · PDF',566],['PowerInfi','PDF',10],['PowerInfi','PPTX',11],['PowerX1','PDF',14],['HiEco','FR · PDF',36]],[['Midea PowerNexus','Bản rút gọn · MP4','v8'],['Midea PowerNexus','Bản đầy đủ · MP4','v9'],['PowerInfi All-in-One','MP4','v2'],['PowerX1 HV · 3 pha','MP4','v3'],['PowerX1 LV · 1 pha','MP4','v4']],[]]:null;
  if(more)for(const [name,t,id] of more[mode])if(query.brands.every(b=>norm(name).includes(b))&&(!ratings.length||ratings.every(([n,u])=>new RegExp('(^|[^0-9.,–-])'+String(n).replace('.','[.,]')+'\\s*'+u+'\\b','i').test(name+' '+t)))&&match(name+' '+t))doc(name,t,typeof id==='number'?data.files[id][1]:data.videos[+id.slice(1)]);
- el('count').textContent=all&&ratings.length?matchedModels+' model phù hợp · Tồn kho theo mã tìm được':cards.length+(all?' nhóm sản phẩm · Tồn theo nhóm, chọn thẻ để xem từng mã':isM&&!mode?' nhóm sản phẩm · Chọn ảnh để mở bản gốc trên Drive':' tài liệu');
- grid.innerHTML=cards.join('')||(isP&&mode===2&&brand.value==='Hiconics'&&!q.value?'<div class="p-empty">Chưa có datasheet rời của Hiconics. Anh/chị có thể xem thông số trong mục Catalogue.</div>':'')||(isP&&segment==='ci'&&brand.value==='KE Energy'&&!data.groups.some(g=>g.brand==='KE Energy')?'<div class="p-empty">KE Energy · Chưa có hồ sơ sản phẩm được xác minh.</div>':'')||'<div class="p-empty">Không có kết quả phù hợp. <button id="p-clear">Xóa bộ lọc</button></div>';
+ el('count').textContent=all&&ratings.length?matchedModels+' model phù hợp · Tồn kho theo mã tìm được':cards.length+(isP&&mode===1?' catalogue tiếng Việt':all?' nhóm sản phẩm · Tồn theo nhóm, chọn thẻ để xem từng mã':isM&&!mode?' nhóm sản phẩm · Chọn ảnh để mở bản gốc trên Drive':' tài liệu');
+ grid.innerHTML=cards.join('')||(isP&&mode===1&&!q.value&&!filter?'<div class="p-empty">Chưa có catalogue tiếng Việt cho lựa chọn này.</div>':'')||(isP&&mode===2&&brand.value==='Hiconics'&&!q.value?'<div class="p-empty">Chưa có datasheet rời của Hiconics. Anh/chị có thể xem thông số trong mục Catalogue.</div>':'')||(isP&&segment==='ci'&&brand.value==='KE Energy'&&!data.groups.some(g=>g.brand==='KE Energy')?'<div class="p-empty">KE Energy · Chưa có hồ sơ sản phẩm được xác minh.</div>':'')||'<div class="p-empty">Không có kết quả phù hợp. <button id="p-clear">Xóa bộ lọc</button></div>';
 }
 async function loadSection(id, name){
  const root=document.getElementById(id);
